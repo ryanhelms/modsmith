@@ -5,7 +5,7 @@
   "description": "Build-time only. Installers run dist/, which bundles every dependency.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
     "build": "node -e \"console.log('no build yet: phase 2 adds build.mjs')\"",
