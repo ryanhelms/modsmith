@@ -1,5 +1,5 @@
 {
-  "$comment": "output: paths copied to ryanhelms/marketplace/plugins/<name>/; missing paths are skipped.",
+  "$comment": "Read by ryanhelms/marketplace's vendor workflow: build and test here, then copy output paths to the marketplace's plugins/modsmith/. Missing paths are skipped.",
   "enabled": true,
   "build": "npm run build",
   "test": "npm test",
@@ -11,7 +11,6 @@
     "skills",
     "agents",
     "knowledge",
-    "snapshots",
     "README.md"
   ]
 }

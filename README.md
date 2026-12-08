@@ -1,17 +1,29 @@
 # modsmith
 
-A Claude Code plugin for building Claude Code mods. See [PLAN.md](PLAN.md) for the full design.
+A Claude Code plugin for building Claude Code mods.
 
-Status: Phase 0 scaffold. It has one skill, `modsmith`. No MCP server, views or mod pane yet.
+Status: early scaffold. It has one skill, `modsmith`. No MCP server, views or mod pane yet.
 
-## Install (once vendored)
+## Install
 
+```bash
+claude plugin marketplace add ryanhelms/marketplace
 ```
-/plugin install modsmith@ryanhelms
+
+```bash
+claude plugin install modsmith@ryanhelms
 ```
 
 ## Develop
 
+Dependencies under `@ryanhelms/` come from GitHub Packages, which needs a token even for public packages. Use any GitHub token with `read:packages`:
+
 ```bash
-claude --plugin-dir plugins/modsmith
+NODE_AUTH_TOKEN=$(gh auth token) npm ci
 ```
+
+```bash
+claude --plugin-dir .
+```
+
+On every push to `main`, CI builds and tests the plugin. When the version in `.claude-plugin/plugin.json` changes, the vendor workflow opens a pull request in [ryanhelms/marketplace](https://github.com/ryanhelms/marketplace) with the built plugin.

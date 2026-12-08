@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.env
+.env.*
+*.tgz
+bin/
+# Claude Code's bundled plugin-authoring skill, copied locally for tests and
+# concept writing. It is Anthropic's content: never commit or ship it.
+snapshots/
+.claude/*.local.md
+.claude/settings.local.json
