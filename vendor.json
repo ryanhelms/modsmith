@@ -1,0 +1,16 @@
+{
+  "$comment": "output: paths copied to ryanhelms/marketplace/plugins/<name>/. The vendor job skips paths that don't exist yet.",
+  "build": "npm run build",
+  "test": "npm test",
+  "output": [
+    ".claude-plugin",
+    ".mcp.json",
+    "dist",
+    "hooks",
+    "skills",
+    "agents",
+    "knowledge",
+    "snapshots",
+    "README.md"
+  ]
+}

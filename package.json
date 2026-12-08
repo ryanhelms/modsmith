@@ -1,0 +1,17 @@
+{
+  "name": "modsmith",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Build-time only. Installers run dist/, which bundles every dependency.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('no build yet: phase 2 adds build.mjs')\"",
+    "test": "node -e \"console.log('no tests yet')\""
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}
