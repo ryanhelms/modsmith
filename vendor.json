@@ -1,6 +1,6 @@
 {
-  "$comment": "enabled: false until modsmith is ready to ship. output: paths copied to ryanhelms/marketplace/plugins/<name>/; missing paths are skipped.",
-  "enabled": false,
+  "$comment": "output: paths copied to ryanhelms/marketplace/plugins/<name>/; missing paths are skipped.",
+  "enabled": true,
   "build": "npm run build",
   "test": "npm test",
   "output": [

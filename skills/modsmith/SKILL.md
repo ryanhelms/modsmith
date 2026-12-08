@@ -1,5 +1,5 @@
 ---
-name: mod-dev
+name: modsmith
 description: This skill should be used when the user asks to "make a mod", "build a Claude Code mod", "add a pane", "theme Claude Code", "hook a tool call", "find a mod that does X", "search claudemod", or asks how a mod API such as $.ui, $.theme, $.tool, $.mcp or ui.render works. It routes to the right mod knowledge and search tools.
 ---
 

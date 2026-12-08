@@ -2,7 +2,7 @@
 
 A Claude Code plugin for building Claude Code mods. See [PLAN.md](PLAN.md) for the full design.
 
-Status: Phase 0 scaffold. It has one skill, `mod-dev`. No MCP server, views or mod pane yet.
+Status: Phase 0 scaffold. It has one skill, `modsmith`. No MCP server, views or mod pane yet.
 
 ## Install (once vendored)
 
