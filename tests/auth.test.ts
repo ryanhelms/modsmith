@@ -12,6 +12,28 @@ const TOKEN = "ghp_testtokentesttokentesttoken0001";
 const user = { "https://api.github.com/user": { body: JSON.stringify({ login: "octo" }) } };
 
 describe("the GitHub sign-in chain", () => {
+  it("saves to the macOS Keychain through stdin, never on the command line", async () => {
+    const inputs: string[] = [];
+    const calls: string[] = [];
+    const exec = async (cmd: string, args: readonly string[], o?: { input?: string }) => {
+      calls.push([cmd, ...args].join(" "));
+      if (o?.input) inputs.push(o.input);
+      return { code: 0, stdout: "", stderr: "" };
+    };
+    const { fetch } = fakeFetch({
+      "https://github.com/login/device/code": { body: JSON.stringify({ device_code: "dc", user_code: "X", expires_in: 900 }) },
+      "https://github.com/login/oauth/access_token": { body: JSON.stringify({ access_token: TOKEN }) },
+      ...user,
+    });
+    const auth = new GitHubAuth({ env: { MODSMITH_GITHUB_CLIENT_ID: "Iv1.t" }, exec, net: new Net({ fetch, minGapMs: 0 }), platform: "darwin" });
+    await auth.startDevice();
+    const r = await auth.pollDevice();
+    assert.equal(r.state, "done");
+    assert.ok(calls.includes("security -i"));
+    assert.ok(!calls.some((c) => c.includes(TOKEN)));
+    assert.match(inputs.join(""), /add-generic-password -U -s modsmith-github/);
+  });
+
   it("takes GITHUB_TOKEN first, then gh, then the saved sign-in", async () => {
     const net = new Net({ fetch: fakeFetch({}).fetch });
     const gh = fakeExec({ "gh auth token": { stdout: "gho_fromgh\n" } });
@@ -56,7 +78,6 @@ describe("the GitHub sign-in chain", () => {
     let polls = 0;
     const h = await harness({
       env: { MODSMITH_GITHUB_CLIENT_ID: "Iv1.test" },
-      exec: { "security add-generic-password": { stdout: "" } },
       routes: {
         "https://github.com/login/device/code": { body: JSON.stringify({ device_code: "dc", user_code: "ABCD-1234", verification_uri: "https://github.com/login/device", expires_in: 900, interval: 5 }) },
         "https://github.com/login/oauth/access_token": () => ({ body: JSON.stringify(++polls === 1 ? { error: "authorization_pending" } : { access_token: TOKEN }) }),
@@ -70,9 +91,6 @@ describe("the GitHub sign-in chain", () => {
     assert.match(wait.text, /Waiting/);
     const done = await h.call("github_login", { check: true });
     assert.ok(!done.text.includes(TOKEN));
-    if (process.platform === "darwin") {
-      assert.match(done.text, /Signed in to GitHub/);
-      assert.ok(h.execCalls.some((c) => c.startsWith("security add-generic-password")));
-    }
+    assert.match(done.text, /Signed in to GitHub as @octo\. The token is saved in .*modsmith-test-.*github-token\./);
   });
 });

@@ -32,6 +32,8 @@ export interface CodeHit {
   path: string;
   url: string;
   sha: string;
+  /** The matched snippets GitHub returned; [] when it returned none. */
+  fragments: string[];
 }
 
 export class GitHub {
@@ -50,8 +52,10 @@ export class GitHub {
     return h;
   }
 
-  async #api<T>(path: string): Promise<T> {
-    const r = await this.#net.get(`https://api.github.com${path}`, { headers: await this.#headers() });
+  async #api<T>(path: string, accept?: string): Promise<T> {
+    const headers = await this.#headers();
+    if (accept) headers["Accept"] = accept;
+    const r = await this.#net.get(`https://api.github.com${path}`, { headers });
     return JSON.parse(r.text) as T;
   }
 
@@ -119,10 +123,16 @@ export class GitHub {
   async searchCode(query: string, perPage = 30): Promise<{ total: number; hits: CodeHit[] }> {
     const t = await this.#auth.token();
     if (!t) throw new NeedsTokenError("GitHub code search");
-    const j = await this.#api<{ total_count: number; items: { path: string; html_url: string; sha: string; repository: { full_name: string } }[] }>(
-      `/search/code?q=${encodeURIComponent(query)}&per_page=${perPage}`,
-    );
-    return { total: j.total_count, hits: j.items.map((i) => ({ repo: i.repository.full_name, path: i.path, url: i.html_url, sha: i.sha })) };
+    // Text matches let the caller keep only hits that contain the literal
+    // pattern: code search drops punctuation such as . $ ' : ( ) from queries.
+    const j = await this.#api<{
+      total_count: number;
+      items: { path: string; html_url: string; sha: string; repository: { full_name: string }; text_matches?: { fragment: string }[] }[];
+    }>(`/search/code?q=${encodeURIComponent(query)}&per_page=${perPage}`, "application/vnd.github.text-match+json");
+    return {
+      total: j.total_count,
+      hits: j.items.map((i) => ({ repo: i.repository.full_name, path: i.path, url: i.html_url, sha: i.sha, fragments: (i.text_matches ?? []).map((m) => m.fragment) })),
+    };
   }
 }
 

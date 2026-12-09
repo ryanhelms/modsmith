@@ -1,6 +1,8 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { TypesFile } from "../src/server/api/types.ts";
@@ -64,6 +66,9 @@ export async function harness(
     types: async () => options.types ?? null,
     now: () => new Date("2026-12-08T12:00:00Z"),
     minGapMs: 0,
+    // Never the real home folder: a saved sign-in goes to a fresh temp file.
+    tokenFile: join(mkdtempSync(join(tmpdir(), "modsmith-test-")), "github-token"),
+    platform: "linux",
   });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test", version: "1" });

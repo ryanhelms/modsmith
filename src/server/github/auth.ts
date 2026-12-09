@@ -108,7 +108,8 @@ export class GitHubAuth {
 
   async #save(token: string): Promise<string> {
     if (this.#platform === "darwin") {
-      const r = await this.#o.exec("security", ["add-generic-password", "-U", "-s", KEYCHAIN_SERVICE, "-a", "github", "-w", token], { timeoutMs: 5_000 });
+      // Through `security -i` on stdin, so the token never shows in the process list.
+      const r = await this.#o.exec("security", ["-i"], { timeoutMs: 5_000, input: `add-generic-password -U -s ${KEYCHAIN_SERVICE} -a github -w ${token}\n` });
       if (r.code !== 0) throw new Error(redact(`Could not save the token in the Keychain: ${r.stderr.trim()}`));
       return "the macOS Keychain";
     }

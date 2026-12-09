@@ -35,6 +35,9 @@ export interface ServerOptions {
   now?: () => Date;
   /** Passed to Net; tests set 0 so recorded replies come back at once. */
   minGapMs?: number;
+  /** Where a saved sign-in lives off macOS, and which platform rules apply; tests set both. */
+  tokenFile?: string;
+  platform?: NodeJS.Platform;
 }
 
 export function createServer(options: ServerOptions): McpServer {
@@ -42,7 +45,7 @@ export function createServer(options: ServerOptions): McpServer {
   const exec = options.exec ?? realExec;
   const now = options.now ?? (() => new Date());
   const net = new Net({ ...(options.fetch ? { fetch: options.fetch } : {}), ...(options.minGapMs !== undefined ? { minGapMs: options.minGapMs } : {}), now: () => now().getTime() });
-  const auth = new GitHubAuth({ env, exec, net });
+  const auth = new GitHubAuth({ env, exec, net, ...(options.tokenFile ? { tokenFile: options.tokenFile } : {}), ...(options.platform ? { platform: options.platform } : {}) });
   const github = new GitHub(net, auth);
   const catalog = new Catalog(net, { now: () => now().getTime() });
 

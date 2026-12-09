@@ -162,8 +162,13 @@ export function registerCatalog(server: Server, ctx: CatalogContext): void {
     async ({ pattern, limit }) =>
       guarded(async () => {
         const q = `"${pattern.replace(/"/g, "")}" path:hooks`;
-        const { total, hits } = await ctx.github.searchCode(q, limit ?? 20);
-        if (hits.length === 0) return answer(`GitHub code search found no hooks file using ${pattern}.`);
+        const found = await ctx.github.searchCode(q, limit ?? 20);
+        const total = found.total;
+        // Keep hits whose snippets hold the pattern as written; a hit with no snippets is kept.
+        const hits = found.hits.filter((h) => h.fragments.length === 0 || h.fragments.some((f) => f.includes(pattern)));
+        const dropped = found.hits.length - hits.length;
+        const droppedNote = dropped ? ` ${dropped} hit${dropped === 1 ? "" : "s"} matched only the words, not ${pattern} as written, and ${dropped === 1 ? "was" : "were"} dropped.` : "";
+        if (hits.length === 0) return answer(`GitHub code search found no hooks file using ${pattern} as written.${droppedNote}`);
         let listed = new Set<string>();
         try {
           listed = new Set((await ctx.catalog.index()).map((c) => c.slug.toLowerCase()));
@@ -177,7 +182,7 @@ export function registerCatalog(server: Server, ctx: CatalogContext): void {
           const mark = listed.has(name) ? ` · on claudemod.com as ${name}` : "";
           return [`- ${repo}${mark}`, ...hs.map((h) => `    ${h.path}  ${h.url}`)].join("\n");
         });
-        return answer(fit([`${total} files on GitHub use ${pattern} under a hooks/ path; ${hits.length} shown, in ${byRepo.size} repos:`], rows, 7_000, ["Read one with mod_source(repo URL, file)."]));
+        return answer(fit([`${total} files on GitHub match ${pattern} under a hooks/ path; ${hits.length} shown, in ${byRepo.size} repos.${droppedNote}`], rows, 7_000, ["Read one with mod_source(repo URL, file)."]));
       }),
   );
 }

@@ -60,4 +60,24 @@ describe("catalog tools", () => {
     assert.ok(h.urls.length > 0);
     for (const u of h.urls) assert.ok(!/claudemod\.com\/(api|auth|admin)/i.test(u), u);
   });
+
+  it("find_capability keeps hits that hold the pattern as written and marks listed mods", async () => {
+    const item = (repo: string, path: string, fragment: string) => ({ path, html_url: `https://github.com/${repo}/blob/x/${path}`, sha: "s", repository: { full_name: repo }, text_matches: [{ fragment }] });
+    const h = await harness({
+      env: { GITHUB_TOKEN: "ghp_testtokentesttokentesttoken0001" },
+      routes: {
+        ...site,
+        "https://api.github.com/search/code": {
+          body: JSON.stringify({
+            total_count: 2,
+            items: [item("anthropics/theme-examples", "hooks/sounds.ts", "await $.audio.play({ asset })"), item("someone/noise", "hooks/x.ts", "audio = play()")],
+          }),
+        },
+      },
+    });
+    const r = await h.call("find_capability", { pattern: "$.audio.play" });
+    assert.match(r.text, /anthropics\/theme-examples · on claudemod\.com as theme-examples/);
+    assert.match(r.text, /1 hit matched only the words/);
+    assert.ok(!r.text.includes("someone/noise"));
+  });
 });
