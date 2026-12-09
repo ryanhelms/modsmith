@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpKitError } from "@ryanhelms/mcp-kit";
 
 import { NeedsTokenError } from "../github/client.ts";
 import { NetError, redact } from "../net.ts";
@@ -26,6 +27,22 @@ export async function guarded(fn: () => Promise<TextResult>): Promise<TextResult
     return await fn();
   } catch (error) {
     if (error instanceof NeedsTokenError || error instanceof NetError || error instanceof LayoutChangedError) return refuse(error.message);
+    throw error;
+  }
+}
+
+/**
+ * A refusal from a view tool's run, to throw: the kit answers it as an
+ * isError text result with exactly this text, as refuse() does for a plain tool.
+ */
+export const refusal = (text: string): McpKitError => new McpKitError(redact(text));
+
+/** guarded() for a view tool's run: the errors a tool expects become refusals; anything else is a bug. */
+export async function viewGuarded<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (error instanceof NeedsTokenError || error instanceof NetError || error instanceof LayoutChangedError) throw refusal(error.message);
     throw error;
   }
 }

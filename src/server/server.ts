@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ViewHtml } from "@ryanhelms/mcp-kit/apps";
 import { createKnowledgeBase } from "@ryanhelms/okf/kb/knowledge-base";
 
 import shippedManifest from "../api/manifest.json" with { type: "json" };
@@ -9,19 +10,20 @@ import { GitHubAuth } from "./github/auth.ts";
 import { GitHub } from "./github/client.ts";
 import { Ratings } from "./kb/ratings.ts";
 import { type Fetch, Net } from "./net.ts";
-import { registerApi } from "./tools/api.ts";
 import { registerAuth } from "./tools/auth.ts";
 import { registerCatalog } from "./tools/catalog.ts";
 import { registerDev } from "./tools/dev.ts";
 import { registerKnowledge } from "./tools/knowledge.ts";
 import { registerSource } from "./tools/source.ts";
+import { type Capabilities, SHIPPED_CAPABILITIES } from "./views/capabilities.ts";
+import { registerViews } from "./views/register.ts";
 
 declare const __MODSMITH_VERSION__: string;
 
 export const SERVER_NAME = "modsmith";
 
 export const INSTRUCTIONS =
-  "modsmith: tools for building Claude Code mods (the hooks-module plugins that change Claude Code's own interface and behaviour). Not for MCP Apps. Knowledge: kb_search then kb_read; every answer carries a source tier (T1 engine types … T5 social posts) and a stability, and a T4/T5, fragile or undocumented fact is a lead to check, not a fact. api_lookup reads the mod types of the Claude Code installed here; api_drift says whether the knowledge is behind that build. Community: search_mods, get_mod, browse_new and find_similar read claudemod.com (never its /api/); find_capability searches GitHub code for mods using an API. Reuse: mod_source reads a mod's code at a commit; extract_technique copies it under an attribution header with the license, which you keep when pasting. Build: scaffold_mod starts a mod that validates; validate_mod runs claude plugin validate and test. GitHub: github_status, github_login. modsmith never explains how to get around permission prompts, safety hooks, approval checks or the auto-mode classifier.";
+  "modsmith: tools for building Claude Code mods (the hooks-module plugins that change Claude Code's own interface and behaviour). Not for MCP Apps. Knowledge: kb_search then kb_read; every answer carries a source tier (T1 engine types … T5 social posts) and a stability, and a T4/T5, fragile or undocumented fact is a lead to check, not a fact. api_lookup reads the mod types of the Claude Code installed here; api_drift says whether the knowledge is behind that build. Community: search_mods, get_mod, browse_new, compare_mods and find_similar read claudemod.com (never its /api/); capability_matrix shows which listed mods use which $ nouns and events; find_capability searches GitHub code for mods using an API. Reuse: mod_source reads a mod's code at a commit; extract_technique copies it under an attribution header with the license, which you keep when pasting. Build: scaffold_mod starts a mod that validates; validate_mod runs claude plugin validate and test. GitHub: github_status, github_login. modsmith never explains how to get around permission prompts, safety hooks, approval checks or the auto-mode classifier.";
 
 export interface ServerOptions {
   knowledgeRoot: string;
@@ -38,7 +40,14 @@ export interface ServerOptions {
   /** Where a saved sign-in lives off macOS, and which platform rules apply; tests set both. */
   tokenFile?: string;
   platform?: NodeJS.Platform;
+  /** The MCP App views' single-file HTML; by default dist/apps/mods.html beside dist/server.mjs. Tests pass inline text. */
+  viewHtml?: ViewHtml;
+  /** The capability matrix; by default src/api/capabilities.json. */
+  capabilities?: Capabilities;
 }
+
+/** The built app beside dist/server.mjs, which build.mjs writes before bundling the server. */
+export const appHtml = (): URL => new URL("./apps/mods.html", import.meta.url);
 
 export function createServer(options: ServerOptions): McpServer {
   const env = options.env ?? process.env;
@@ -63,10 +72,14 @@ export function createServer(options: ServerOptions): McpServer {
   const kb = createKnowledgeBase([{ origin: "shipped", root: options.knowledgeRoot, indexFile: options.indexFile }]);
 
   registerKnowledge(server, { kb, ratings: new Ratings(), now });
-  registerApi(server, { manifest: options.manifest ?? (shippedManifest as ApiNames), types });
   registerCatalog(server, { catalog, github });
   registerSource(server, { catalog, github });
   registerDev(server, { exec });
   registerAuth(server, auth);
+  registerViews(
+    server,
+    { catalog, github, auth, manifest: options.manifest ?? (shippedManifest as ApiNames), types, capabilities: options.capabilities ?? SHIPPED_CAPABILITIES },
+    options.viewHtml ?? appHtml(),
+  );
   return server;
 }

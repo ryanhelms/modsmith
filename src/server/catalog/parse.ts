@@ -167,7 +167,7 @@ function starsFrom(html: string): number | null {
   return parseCount(textOf(m[2] ?? ""));
 }
 
-function modUrl(slug: string): string {
+export function modUrl(slug: string): string {
   return `${SITE}/mods/${slug}`;
 }
 
@@ -444,6 +444,25 @@ export function parseDetail(html: string, slug: string): ModDetail {
     installCommands,
     tags,
   };
+}
+
+/**
+ * The entry's category from the detail page's breadcrumb, as the feed spells
+ * it: "mod/interface", or "mod" with no sub-category. Null when the page has
+ * no breadcrumb link to a category.
+ */
+export function parseDetailCategory(html: string): string | null {
+  const nav = /<nav\b[^>]*\saria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/i.exec(cleanHtml(html));
+  if (!nav) return null;
+  let found: string | null = null;
+  for (const m of (nav[1] ?? "").matchAll(/\shref="\/browse\?([^"]*)"/gi)) {
+    const q = new URLSearchParams(decodeEntities(m[1] ?? ""));
+    const category = q.get("category");
+    if (!category) continue;
+    const sub = q.get("sub");
+    found = sub ? `${category}/${sub}` : category;
+  }
+  return found;
 }
 
 // ---------------------------------------------------------------------------
