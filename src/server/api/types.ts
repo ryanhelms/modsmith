@@ -75,12 +75,17 @@ export function extractNames(dts: string, build: string | null = null): ApiNames
         ].sort();
       }
     }
-    if (/^\s{2}(?:export )?type (?:Engine|Core|Noun)EventOf = \{$/.test(l)) {
+    if (/^\s{2}(?:export )?type (?:Engine|Core|Noun|Op)EventOf = \{$/.test(l)) {
       for (const b of blockAt(lines, i)) {
         const ev = b.match(/^\s{6}'([a-z][\w.-]*)'\??:/);
         if (ev) events.add(ev[1]!);
       }
     }
+  }
+  // ClassicEventOf maps each classic hook name to `classic.<Name>` through a
+  // template, so its keys come from the hook_event_name literals instead.
+  if (/type ClassicEventOf = \{/.test(dts)) {
+    for (const m of dts.matchAll(/hook_event_name\??:\s*'([A-Za-z]+)'/g)) events.add(`classic.${m[1]}`);
   }
   return { build, nouns, events: [...events].sort(), exports: [...exports].sort() };
 }
