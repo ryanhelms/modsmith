@@ -29,3 +29,4 @@ jobs:
       - run: npm test
       - run: npm install -g @anthropic-ai/claude-code@2.1.339
       - run: claude plugin validate --strict .
+      - run: claude plugin test .

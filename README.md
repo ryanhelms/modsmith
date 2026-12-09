@@ -31,6 +31,41 @@ In hosts that draw MCP App views, nine tools also return a view. Every one still
 
 One single-file app, `dist/apps/mods.html`, draws them all at `ui://mods/<view>/v1`.
 
+## Mod Studio
+
+modsmith is also a mod of its own. Its hooks module (`hooks/register.tsx`) adds a pane, a status line, four commands and a check after each edit to a mod. It reaches the server above only through `$.mcp`, as `plugin:modsmith:modsmith`.
+
+### The pane
+
+Open it with `/mods`. It has five tabs, in the terminal and the desktop app:
+
+| Tab | What it shows |
+|---|---|
+| Search | claudemod.com results for what you type; press one to open it |
+| Mod | The opened mod: description, license, access and install commands; save it as an idea |
+| Ideas | Techniques you saved, kept across sessions; add or remove them |
+| Build | The folder of the mod you are building and its last `validate_mod` result; check it again |
+| API | A `$` noun, method, event or type from your installed Claude Code, tagged T1 with the build |
+
+A tab whose request fails shows the error. The rest of the pane still works.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `/mods <words>` | Opens the pane on Search with those words |
+| `/mod-new <folder> <name> [command\|pane\|guard\|status]` | Starts a mod with `scaffold_mod` and checks it. With no folder, opens the Build tab and explains |
+| `/mod-idea <idea>` | Saves an idea to the Ideas tab |
+| `/mod-kb-refresh` | Says whether your Claude Code's mod API has moved past modsmith's knowledge |
+
+### Status line
+
+At the start of a session the status line shows the GitHub account modsmith uses and whether the mod API changed, for example `modsmith · GitHub @octo · API up to date`. It never shows a token.
+
+### Checks after edits
+
+When Claude edits a `.ts` or `.tsx` file in a mod's `hooks/` folder, the Mod Studio runs `validate_mod` on that mod about two seconds after the edits stop. The result shows under the edit's tool row and in the Build tab. It only watches: it never changes, blocks or approves a tool call.
+
 ## GitHub sign-in
 
 modsmith looks for a token in this order and asks nothing unless all fail:
@@ -78,7 +113,15 @@ npm test
 claude --plugin-dir .
 ```
 
-Tests replay recorded responses and never touch the network. `npm test` runs the server tests with `node --test` and the view tests with Vitest.
+Tests replay recorded responses and never touch the network. `npm test` runs the server tests (`test/*.spec.ts`) with `node --test` and the view tests with Vitest.
+
+The Mod Studio's tests are `hooks/*.test.ts(x)`, run by Claude Code itself. They need the `claude` CLI on PATH:
+
+```bash
+npm run test:mod
+```
+
+`claude plugin test` runs every `*.test.ts` and `*.test.tsx` in the plugin, and `claude plugin validate` type-checks a `tests/` folder as part of the mod. That is why the server tests are named `*.spec.ts` and live in `test/`.
 
 The capability matrix ships as names only in `src/api/capabilities.json`. Regenerate it after a crawl (`node scripts/crawl.ts`) with:
 
