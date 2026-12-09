@@ -3,7 +3,10 @@
 // matching, built from the browse pages and cached. Never /api/.
 
 import type { Net } from "../net.ts";
-import { type ModCard, type ModDetail, type RssItem, parseBrowse, parseDetail, parseRss } from "./parse.ts";
+import { type ModCard, type ModDetail, type RssItem, parseBrowse, parseDetail, parseDetailCategory, parseRss } from "./parse.ts";
+
+/** A detail page, with the category its breadcrumb names ("mod/interface"), or null. */
+export type ModEntry = ModDetail & { category: string | null };
 
 export const BASE = "https://www.claudemod.com";
 
@@ -46,9 +49,9 @@ export class Catalog {
     return { ...parseBrowse(r.text), url };
   }
 
-  async get(slug: string): Promise<ModDetail> {
+  async get(slug: string): Promise<ModEntry> {
     const r = await this.#net.get(`${BASE}/mods/${encodeURIComponent(slug)}`);
-    return parseDetail(r.text, slug);
+    return { ...parseDetail(r.text, slug), category: parseDetailCategory(r.text) };
   }
 
   async recent(): Promise<RssItem[]> {
