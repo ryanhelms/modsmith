@@ -8,8 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "node -e \"console.log('no build yet: phase 2 adds build.mjs')\"",
-    "test": "npm run typecheck && node scripts/okf-check.mjs",
+    "build": "node build.mjs",
+    "test": "npm run typecheck && node scripts/okf-check.mjs && node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.11",
+    "esbuild": "^0.28.2",
     "typescript": "7.0.2"
   }
 }

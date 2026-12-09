@@ -1,0 +1,183 @@
+import * as z from "zod/v4";
+
+import { Catalog, cardText, rankSimilar } from "../catalog/client.ts";
+import type { ModCard } from "../catalog/parse.ts";
+import type { GitHub } from "../github/client.ts";
+import { READ_REMOTE, type Server, answer, clip, fit, guarded } from "./common.ts";
+
+export interface CatalogContext {
+  catalog: Catalog;
+  github: GitHub;
+}
+
+const CATEGORIES = ["mod", "plugin", "skill", "mcp-server", "hook", "agent", "command", "config", "harness", "ide-plugin"] as const;
+const SUBS = ["automation", "context-memory", "dashboards", "games", "interface", "security", "while-you-wait"] as const;
+
+const stars = (n: number | null): string => (n === null ? "" : ` · ★ ${n.toLocaleString("en-US")}`);
+
+function cardRow(c: ModCard, i: number): string {
+  return [
+    `${i + 1}. ${c.name} (${c.slug})${stars(c.stars)}${c.badges.length ? ` · ${c.badges.join(" / ")}` : ""}`,
+    `   ${clip(c.summary, 220)}`,
+    ...(c.access ? [`   Access: ${clip(c.access, 160)}`] : []),
+  ].join("\n");
+}
+
+export function registerCatalog(server: Server, ctx: CatalogContext): void {
+  server.registerTool(
+    "search_mods",
+    {
+      title: "Search claudemod.com",
+      description:
+        "Searches claudemod.com, the community directory of Claude Code mods, plugins, skills and MCP servers, live. Returns each entry's name, slug, stars, category, summary and access footprint. Get one in full with get_mod(slug).",
+      inputSchema: {
+        query: z.string().max(200).optional().describe("Words to search for. Leave out to browse a category."),
+        category: z.enum(CATEGORIES).optional().describe('Kind of entry. Default "mod".'),
+        sub: z.enum(SUBS).optional().describe("A mod sub-category."),
+        surface: z.enum(["terminal", "desktop"]).optional().describe("Keep entries that work on this surface."),
+        page: z.number().int().min(1).max(50).optional().describe("Result page, 24 entries each."),
+      },
+      annotations: READ_REMOTE,
+    },
+    async ({ query, category, sub, surface, page }) =>
+      guarded(async () => {
+        const r = await ctx.catalog.search({ q: query, category: category ?? "mod", sub, surface, page });
+        if (r.cards.length === 0) return answer(`claudemod.com has no ${category ?? "mod"} entries matching that search. (${r.url})`);
+        return answer(
+          fit(
+            [`${r.cards.length} results from ${r.url}${r.hasNext ? ` (more on page ${(page ?? 1) + 1})` : ""}:`],
+            r.cards.map(cardRow),
+            7_000,
+            ["Details: get_mod(slug). Similar mods: find_similar."],
+          ),
+        );
+      }),
+  );
+
+  server.registerTool(
+    "get_mod",
+    {
+      title: "Get a mod from claudemod.com",
+      description:
+        "Reads one claudemod.com entry: description, GitHub repository (a folder in it for a monorepo), author, license, stars, access footprint, the commit the site scanned, install commands and tags. Read its code with mod_source.",
+      inputSchema: { slug: z.string().min(1).max(120).describe('The entry slug, as search_mods shows it, such as "theme-examples".') },
+      annotations: READ_REMOTE,
+    },
+    async ({ slug }) =>
+      guarded(async () => {
+        const d = await ctx.catalog.get(slug);
+        return answer(
+          [
+            `${d.name} (${d.slug})${stars(d.stars)}`,
+            d.description,
+            "",
+            `Page: ${d.url}`,
+            `Repository: ${d.repository ?? "not listed"}`,
+            `Author: ${d.author ? `${d.author.name}${d.author.url ? ` (${d.author.url})` : ""}` : "not listed"}`,
+            `License: ${d.license ?? "none listed (no reuse rights are granted without one)"}`,
+            ...(d.language ? [`Language: ${d.language}`] : []),
+            `Access: ${d.access.length ? d.access.join(", ") : "not listed"}`,
+            ...(d.scannedCommit ? [`Scanned at: ${d.scannedCommit}${d.scannedCommitUrl ? ` (${d.scannedCommitUrl})` : ""}`] : []),
+            ...(d.tags.length ? [`Tags: ${d.tags.join(", ")}`] : []),
+            ...(d.installCommands.length ? ["", "Install:", "```bash", ...d.installCommands, "```"] : []),
+            "",
+            "Read its files: mod_source(mod). Copy a piece with attribution: extract_technique.",
+          ].join("\n"),
+        );
+      }),
+  );
+
+  server.registerTool(
+    "browse_new",
+    {
+      title: "Newest on claudemod.com",
+      description: "Lists the newest claudemod.com entries from its RSS feed (about 50), newest first, with category, author and stars.",
+      inputSchema: {
+        category: z.enum(CATEGORIES).optional().describe("Keep one kind of entry."),
+        limit: z.number().int().min(1).max(50).optional().describe("How many, default 15."),
+      },
+      annotations: READ_REMOTE,
+    },
+    async ({ category, limit }) =>
+      guarded(async () => {
+        const items = (await ctx.catalog.recent()).filter((i) => !category || i.category === category || (i.category ?? "").startsWith(`${category}/`)).slice(0, limit ?? 15);
+        if (items.length === 0) return answer(`No recent ${category ?? ""} entries in the feed.`.replace("  ", " "));
+        return answer(
+          fit(
+            [`${items.length} newest${category ? ` ${category}` : ""} entries:`],
+            items.map(
+              (i, n) =>
+                `${n + 1}. ${i.title} (${i.slug})${i.category ? ` · ${i.category}` : ""}${i.published ? ` · ${i.published.slice(0, 10)}` : ""}${stars(i.stars)}${i.author ? ` · by ${i.author}` : ""}\n   ${clip(i.description, 200)}`,
+            ),
+          ),
+        );
+      }),
+  );
+
+  server.registerTool(
+    "find_similar",
+    {
+      title: "Find similar mods",
+      description:
+        "Finds claudemod.com mods like a given one (by slug) or like a description of the mod you want to build, ranked by shared terms in names, summaries and categories. Builds its index from every mod listing on first use, then caches it for an hour.",
+      inputSchema: {
+        slug: z.string().max(120).optional().describe("A mod to find neighbours of."),
+        description: z.string().max(500).optional().describe("Or: what the mod you want does."),
+        limit: z.number().int().min(1).max(20).optional().describe("How many, default 8."),
+      },
+      annotations: READ_REMOTE,
+    },
+    async ({ slug, description, limit }) =>
+      guarded(async () => {
+        if (!slug && !description) return answer("Give a slug or a description.");
+        const cards = await ctx.catalog.index();
+        let text = description ?? "";
+        if (slug) {
+          const self = cards.find((c) => c.slug === slug);
+          text = `${text} ${self ? cardText(self) : (await ctx.catalog.get(slug)).description}`;
+        }
+        const ranked = rankSimilar(cards, text, slug ?? null, limit ?? 8);
+        if (ranked.length === 0) return answer(`No listed mod shares terms with that. ${cards.length} mods were compared.`);
+        return answer(
+          fit(
+            [`${ranked.length} mods most like ${slug ? `"${slug}"` : "that description"} (of ${cards.length} listed):`],
+            ranked.map((r, i) => `${cardRow(r.card, i)}\n   match ${(r.score * 100).toFixed(0)}%`),
+          ),
+        );
+      }),
+  );
+
+  server.registerTool(
+    "find_capability",
+    {
+      title: "Find mods that use a capability",
+      description:
+        "Searches GitHub code for mods that use an API or pattern, such as \"$.audio.play\", \"component: 'Pane'\" or \"on('prompt.submit'\", inside hooks/ folders where mod modules live. Shows the repos and files, and marks the ones listed on claudemod.com. Needs a GitHub token (see github_status).",
+      inputSchema: {
+        pattern: z.string().min(2).max(120).describe("The code to look for, as it appears in a hooks module."),
+        limit: z.number().int().min(1).max(50).optional().describe("How many files, default 20."),
+      },
+      annotations: READ_REMOTE,
+    },
+    async ({ pattern, limit }) =>
+      guarded(async () => {
+        const q = `"${pattern.replace(/"/g, "")}" path:hooks`;
+        const { total, hits } = await ctx.github.searchCode(q, limit ?? 20);
+        if (hits.length === 0) return answer(`GitHub code search found no hooks file using ${pattern}.`);
+        let listed = new Set<string>();
+        try {
+          listed = new Set((await ctx.catalog.index()).map((c) => c.slug.toLowerCase()));
+        } catch {
+          // Marking listed mods is a nicety; the hits stand without it.
+        }
+        const byRepo = new Map<string, typeof hits>();
+        for (const h of hits) byRepo.set(h.repo, [...(byRepo.get(h.repo) ?? []), h]);
+        const rows = [...byRepo.entries()].map(([repo, hs]) => {
+          const name = repo.split("/")[1]!.toLowerCase();
+          const mark = listed.has(name) ? ` · on claudemod.com as ${name}` : "";
+          return [`- ${repo}${mark}`, ...hs.map((h) => `    ${h.path}  ${h.url}`)].join("\n");
+        });
+        return answer(fit([`${total} files on GitHub use ${pattern} under a hooks/ path; ${hits.length} shown, in ${byRepo.size} repos:`], rows, 7_000, ["Read one with mod_source(repo URL, file)."]));
+      }),
+  );
+}
