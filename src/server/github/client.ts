@@ -2,7 +2,7 @@
 // files (GitHub allows 60 anonymous requests an hour); code search needs one.
 
 import { type Net, NetError } from "../net.ts";
-import type { GitHubAuth } from "./auth.ts";
+import type { Token } from "./auth.ts";
 import { type RepoRef, joinRepoPath, repoSlug } from "./repo-ref.ts";
 
 export class NeedsTokenError extends Error {
@@ -12,6 +12,20 @@ export class NeedsTokenError extends Error {
     );
     this.name = "NeedsTokenError";
   }
+}
+
+/** Where GitHub gets its token: GitHubAuth locally; on the remote Worker, always none. */
+export interface TokenSource {
+  token(): Promise<Token | null>;
+}
+
+/** What a refused anonymous request adds, locally. The Worker passes its own. */
+export const LOCAL_LIMIT_NOTE =
+  "Without a token GitHub allows 60 requests an hour, and that limit is probably used up. Sign in with github_login for 5,000 an hour, or try again later.";
+
+export interface GitHubOptions {
+  /** Added to the error when GitHub answers 403 or 429 to a request made without a token. */
+  limitNote?: string;
 }
 
 export interface RepoInfo {
@@ -38,11 +52,19 @@ export interface CodeHit {
 
 export class GitHub {
   readonly #net: Net;
-  readonly #auth: GitHubAuth;
+  readonly #auth: TokenSource;
+  readonly #limitNote: string;
 
-  constructor(net: Net, auth: GitHubAuth) {
+  constructor(net: Net, auth: TokenSource, options: GitHubOptions = {}) {
     this.#net = net;
     this.#auth = auth;
+    this.#limitNote = options.limitNote ?? LOCAL_LIMIT_NOTE;
+  }
+
+  /** A 403 or 429 to a request without a token is almost always GitHub's anonymous limit: say so. */
+  #limited(error: unknown, authed: boolean): unknown {
+    if (authed || !(error instanceof NetError) || (error.status !== 403 && error.status !== 429)) return error;
+    return new NetError(`${error.message}. ${this.#limitNote}`, error.status);
   }
 
   async #headers(): Promise<Record<string, string>> {
@@ -55,8 +77,12 @@ export class GitHub {
   async #api<T>(path: string, accept?: string): Promise<T> {
     const headers = await this.#headers();
     if (accept) headers["Accept"] = accept;
-    const r = await this.#net.get(`https://api.github.com${path}`, { headers });
-    return JSON.parse(r.text) as T;
+    try {
+      const r = await this.#net.get(`https://api.github.com${path}`, { headers });
+      return JSON.parse(r.text) as T;
+    } catch (error) {
+      throw this.#limited(error, headers["Authorization"] !== undefined);
+    }
   }
 
   async repo(r: RepoRef): Promise<RepoInfo> {
@@ -104,7 +130,7 @@ export class GitHub {
       return res.text;
     } catch (error) {
       if (error instanceof NetError && error.status === 404) return null;
-      throw error;
+      throw this.#limited(error, false);
     }
   }
 

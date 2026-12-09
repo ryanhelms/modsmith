@@ -9,6 +9,8 @@
   },
   "scripts": {
     "build": "node build.mjs",
+    "build:worker": "node build.mjs --worker && wrangler deploy --dry-run --outdir dist-worker/bundle",
+    "dev:worker": "node build.mjs --worker && wrangler dev",
     "test": "npm run typecheck && node scripts/okf-check.mjs && node --test test/*.spec.ts && vitest run --config src/apps/vite.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/apps/tsconfig.json",
     "test:mod": "claude plugin validate --strict . && claude plugin test .",
@@ -34,7 +36,8 @@
     "typescript": "7.0.2",
     "vite": "8.3.5",
     "vite-plugin-singlefile": "2.3.4",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "wrangler": "4.172.1"
   },
   "license": "MIT"
 }

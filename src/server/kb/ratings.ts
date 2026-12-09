@@ -7,24 +7,13 @@ import { join } from "node:path";
 import type { Concept } from "@ryanhelms/okf";
 import { parse } from "yaml";
 
-export interface Rating {
-  tier: string | null;
-  stability: string | null;
-  verifiedOn: string | null;
-  since: string | null;
-}
+import type { Rating, RatingSource } from "./rating.ts";
 
-export const TIER_NAMES: Record<string, string> = {
-  T1: "engine types and bundled skill",
-  T2: "official docs and changelog",
-  T3: "official example plugins",
-  T4: "community mod source code",
-  T5: "blogs, forums, social posts",
-};
+export { type Rating, type RatingSource, TIER_NAMES, isLead, ratingText } from "./rating.ts";
 
 const str = (v: unknown): string | null => (v === undefined || v === null || v === "" ? null : String(v));
 
-export class Ratings {
+export class Ratings implements RatingSource {
   readonly #cache = new Map<string, Rating>();
 
   async of(c: Concept): Promise<Rating> {
@@ -44,16 +33,3 @@ export class Ratings {
     return r;
   }
 }
-
-/** "T1 (engine types and bundled skill) · stable · checked on 2.1.337 · since 2.1.287", or "unrated". */
-export function ratingText(r: Rating): string {
-  const parts: string[] = [];
-  if (r.tier) parts.push(TIER_NAMES[r.tier] ? `${r.tier} (${TIER_NAMES[r.tier]})` : r.tier);
-  if (r.stability) parts.push(r.stability);
-  if (r.verifiedOn) parts.push(`checked on ${r.verifiedOn}`);
-  if (r.since) parts.push(`since ${r.since}`);
-  return parts.length ? parts.join(" · ") : "unrated";
-}
-
-/** A T4/T5 or fragile fact is a lead to check, not a fact. */
-export const isLead = (r: Rating): boolean => r.tier === "T4" || r.tier === "T5" || r.stability === "fragile" || r.stability === "undocumented";

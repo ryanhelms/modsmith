@@ -1,5 +1,9 @@
 node_modules/
 dist/
+# The remote Worker: its knowledge data (build.mjs --worker), wrangler's bundle and local state.
+dist-worker/
+.wrangler/
+.dev.vars*
 *.log
 .DS_Store
 .env

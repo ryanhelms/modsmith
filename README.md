@@ -131,3 +131,27 @@ npm run capabilities
  `src/api/manifest.json` lists the names in the mod types of the build the knowledge was written against; regenerate it from a local snapshot with `node scripts/api-manifest.ts <claude-code.d.ts> <build>`.
 
 On every push to `main`, CI builds and tests the plugin. When the version in `.claude-plugin/plugin.json` changes, the vendor workflow opens a pull request in [ryanhelms/marketplace](https://github.com/ryanhelms/marketplace) with the built plugin.
+
+## Remote server
+
+`src/worker/` serves modsmith's read-only tools to claude.ai as a Cloudflare Worker, over Streamable HTTP at `/mcp`. Add its `/mcp` address as a custom connector in claude.ai.
+
+| On the Worker | Only in the plugin |
+|---|---|
+| `kb_search`, `kb_read`, `search_mods`, `get_mod`, `browse_new`, `compare_mods`, `find_similar`, `capability_matrix`, `mod_source`, `extract_technique`, with their views | `scaffold_mod`, `validate_mod`, `api_lookup`, `api_drift` (need your machine) · `find_capability`, `github_status`, `github_login` (need your GitHub token) |
+
+- It has no GitHub token. GitHub allows it 60 requests an hour, shared by everyone who uses it.
+- Each client address may make 120 tool calls a minute. Past that it answers 429 with `Retry-After: 60`.
+- It follows the same rules as the plugin: the same four hosts, and never claudemod.com's `/api/`, `/auth/` or `/admin`.
+
+Build it and check the bundle (no deploy):
+
+```bash
+npm run build:worker
+```
+
+Run it locally at http://127.0.0.1:8787/mcp:
+
+```bash
+npm run dev:worker
+```
