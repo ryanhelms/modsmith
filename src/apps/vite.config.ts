@@ -33,6 +33,6 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["**/*.test.{ts,tsx}"],
+    include: ["**/*.spec.{ts,tsx}"],
   },
 });
