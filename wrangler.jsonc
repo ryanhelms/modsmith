@@ -1,0 +1,26 @@
+// modsmith's remote MCP server for claude.ai (src/worker/). Build the assets
+// it bundles first: npm run build:worker (or npm run dev:worker to run it).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "modsmith-mcp",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Needed: the MCP kit and the OKF engine import node:crypto, node:path,
+  // node:fs and node:async_hooks at the top of their modules. The Worker never
+  // reads a file or runs a command; it calls nothing that needs a disk.
+  "compatibility_flags": ["nodejs_compat"],
+  // The view app and the knowledge data come in as text modules.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.txt"], "fallthrough": true }],
+  // 120 tool calls a minute per client IP (src/worker/app.ts counts only
+  // tools/call). namespace_id is any integer of your choosing, unique in the account.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "8001",
+      "simple": { "limit": 120, "period": 60 }
+    }
+  ],
+  "observability": { "enabled": true },
+  // workers.dev only; add "routes" here for a custom domain.
+  "workers_dev": true
+}

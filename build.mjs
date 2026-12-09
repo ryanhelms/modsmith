@@ -7,6 +7,11 @@
 //   dist/server.mjs      the stdio MCP server that .mcp.json starts
 //   dist/kb-index.json   the search index of knowledge/
 //
+// With --worker it also writes dist-worker/kb.txt, the knowledge data the
+// remote Worker (src/worker/) bundles: concepts, folder descriptions, search
+// index and ratings in one JSON text. It lives outside dist/ because dist/ is
+// the plugin. wrangler then bundles the Worker from src/worker/index.ts.
+//
 // The apps are built first, because the server reads them at startup and
 // prepareViews fails without them. Each app is measured against
 // src/apps/view-budget.json and checked to be one file with a lang and a
@@ -102,3 +107,13 @@ await build({
 });
 writeFileSync(join(outdir, "kb-index.json"), await buildIndexFile(join(root, "knowledge")));
 console.log(`built ${outdir === join(root, "dist") ? "dist" : outdir}/{apps/*.html,server.mjs,kb-index.json} ${version}`);
+
+// ── The remote Worker's knowledge data ──────────────────────────────────────
+
+if (process.argv.includes("--worker")) {
+  const { buildKbData } = await import("./src/worker/kb-build.ts");
+  const text = JSON.stringify(await buildKbData(join(root, "knowledge")));
+  mkdirSync(join(root, "dist-worker"), { recursive: true });
+  writeFileSync(join(root, "dist-worker", "kb.txt"), text);
+  console.log(`built dist-worker/kb.txt: ${kb(Buffer.byteLength(text, "utf8"))}, ${kb(gzipSync(text, { level: 9 }).length)} gzipped`);
+}

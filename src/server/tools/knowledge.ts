@@ -1,14 +1,14 @@
 import { BundleNotFoundError, type Library } from "@ryanhelms/okf";
 import { conceptPage } from "@ryanhelms/okf/kb/answer";
-import type { KnowledgeBase } from "@ryanhelms/okf/kb/knowledge-base";
 import * as z from "zod/v4";
 
-import { type Ratings, isLead, ratingText } from "../kb/ratings.ts";
+import { type RatingSource, isLead, ratingText } from "../kb/rating.ts";
 import { READ_LOCAL, type Server, type TextResult, answer, clip, fit, refuse } from "./common.ts";
 
 export interface KnowledgeContext {
-  kb: KnowledgeBase;
-  ratings: Ratings;
+  /** The knowledge library: opened from files locally, from bundled data on the Worker. */
+  kb: { library(): Promise<Library> };
+  ratings: RatingSource;
   now: () => Date;
 }
 

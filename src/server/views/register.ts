@@ -12,18 +12,20 @@
 // kit does (input validation, the data check against the outputSchema, the
 // budgets, the resource, the other invariants) is untouched.
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { type AnyView, type RegisteredViews, type ViewHtml, defineView, prepareViews } from "@ryanhelms/mcp-kit/apps";
+import { type AnyView, type RegisteredViews, type ViewHtml, type ViewSet, defineView, prepareViews } from "@ryanhelms/mcp-kit/apps";
 
+//
+// This file imports no tool that needs the local machine, so the remote Worker
+// can register its views through it. The local server adds github_login,
+// api_lookup and api_drift to REMOTE_VIEW_SPECS (server.ts).
 import { VIEW_PREFIX, VIEW_SLUGS, type ViewTool } from "../../contract/mod-views.ts";
-import { apiDriftView, apiLookupView } from "../tools/api.ts";
-import { githubLoginView } from "../tools/auth.ts";
 import { CATALOG_VIEWS } from "../tools/catalog.ts";
 import { capabilityMatrixView } from "../tools/matrix.ts";
 import { extractTechniqueView } from "../tools/source.ts";
 import type { ModsContext, ViewSpec } from "./context.ts";
 
-/** The view tools, in the order tools/list shows them. */
-export const VIEW_SPECS: readonly ViewSpec<any, any>[] = [...CATALOG_VIEWS, capabilityMatrixView, extractTechniqueView, githubLoginView, apiLookupView, apiDriftView];
+/** The view tools that read only claudemod.com, GitHub and shipped data: the ones the remote Worker serves. */
+export const REMOTE_VIEW_SPECS: readonly ViewSpec<any, any>[] = [...CATALOG_VIEWS, capabilityMatrixView, extractTechniqueView];
 
 /** modsmith's plain tools, so the kit's unique-name rule sees them. */
 export const OTHER_TOOLS = ["kb_search", "kb_read", "find_similar", "find_capability", "mod_source", "scaffold_mod", "validate_mod", "github_status"] as const;
@@ -31,18 +33,32 @@ export const OTHER_TOOLS = ["kb_search", "kb_read", "find_similar", "find_capabi
 /** The name a view tool is prepared under: mods_<slug>. */
 const kitName = (tool: ViewTool): string => `${VIEW_PREFIX}_${VIEW_SLUGS[tool]}`;
 
-/** Registers the view tools and their ui:// resources on one server, serving `html` as the app. */
-export function registerViews(server: McpServer, context: ModsContext, html: ViewHtml): RegisteredViews {
-  const defs: AnyView[] = VIEW_SPECS.map((spec) => {
+/**
+ * The prepared views for one list of specs and one app, kept so that a server
+ * built per request (the Worker) prepares them once per isolate, not per call.
+ */
+const prepared = new WeakMap<readonly ViewSpec<any, any>[], { html: ViewHtml; set: ViewSet<ModsContext> }>();
+
+function viewSet(specs: readonly ViewSpec<any, any>[], html: ViewHtml): ViewSet<ModsContext> {
+  const hit = prepared.get(specs);
+  if (hit && hit.html === html) return hit.set;
+  const defs: AnyView[] = specs.map((spec) => {
     const tool = spec.name as ViewTool;
     if (!(tool in VIEW_SLUGS)) throw new Error(`view tool ${spec.name} has no slug in VIEW_SLUGS`);
     return defineView({ ...spec, name: kitName(tool), html });
   });
-  const set = prepareViews<ModsContext>(defs, { prefix: VIEW_PREFIX, reservedNames: [...OTHER_TOOLS, ...VIEW_SPECS.map((s) => s.name)], refuseAnimation: true });
+  const set = prepareViews<ModsContext>(defs, { prefix: VIEW_PREFIX, reservedNames: [...OTHER_TOOLS, ...specs.map((s) => s.name)], refuseAnimation: true });
+  prepared.set(specs, { html, set });
+  return set;
+}
+
+/** Registers the given view tools and their ui:// resources on one server, serving `html` as the app. */
+export function registerViews(server: McpServer, context: ModsContext, html: ViewHtml, specs: readonly ViewSpec<any, any>[]): RegisteredViews {
+  const set = viewSet(specs, html);
   // github_login saves a token, so the kit counts it a write and registers it only with writes on.
   const registered = set.register(server, { writesEnabled: true, context });
   const tools = new Map<string, RegisteredTool>();
-  for (const spec of VIEW_SPECS) {
+  for (const spec of specs) {
     const handle = registered.tools.get(kitName(spec.name as ViewTool));
     if (!handle) throw new Error(`the kit did not register ${spec.name}`);
     handle.update({ name: spec.name });

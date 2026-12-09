@@ -10,7 +10,8 @@ import type { Capabilities } from "./capabilities.ts";
 export interface ModsContext {
   catalog: Catalog;
   github: GitHub;
-  auth: GitHubAuth;
+  /** GitHub sign-in; null on the remote Worker, which has no token and no sign-in. */
+  auth: GitHubAuth | null;
   /** The names modsmith's knowledge was written against. */
   manifest: ApiNames;
   /** The live types file, found fresh on each call. */

@@ -1,26 +1,29 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ViewHtml } from "@ryanhelms/mcp-kit/apps";
 import { createKnowledgeBase } from "@ryanhelms/okf/kb/knowledge-base";
 
 import shippedManifest from "../api/manifest.json" with { type: "json" };
 import { type ApiNames, type TypesFile, loadTypes } from "./api/types.ts";
 import { Catalog } from "./catalog/client.ts";
+import { SERVER_NAME, createCoreServer } from "./core.ts";
 import { type Exec, realExec } from "./exec.ts";
 import { GitHubAuth } from "./github/auth.ts";
 import { GitHub } from "./github/client.ts";
 import { Ratings } from "./kb/ratings.ts";
 import { type Fetch, Net } from "./net.ts";
-import { registerAuth } from "./tools/auth.ts";
-import { registerCatalog } from "./tools/catalog.ts";
+import { apiDriftView, apiLookupView } from "./tools/api.ts";
+import { githubLoginView, registerAuth } from "./tools/auth.ts";
 import { registerDev } from "./tools/dev.ts";
-import { registerKnowledge } from "./tools/knowledge.ts";
-import { registerSource } from "./tools/source.ts";
 import { type Capabilities, SHIPPED_CAPABILITIES } from "./views/capabilities.ts";
-import { registerViews } from "./views/register.ts";
+import type { ViewSpec } from "./views/context.ts";
+import { REMOTE_VIEW_SPECS } from "./views/register.ts";
 
 declare const __MODSMITH_VERSION__: string;
 
-export const SERVER_NAME = "modsmith";
+export { SERVER_NAME };
+
+/** The local server's view tools, in the order tools/list shows them. */
+export const VIEW_SPECS: readonly ViewSpec<any, any>[] = [...REMOTE_VIEW_SPECS, githubLoginView, apiLookupView, apiDriftView];
 
 export const INSTRUCTIONS =
   "modsmith: tools for building Claude Code mods (the hooks-module plugins that change Claude Code's own interface and behaviour). Not for MCP Apps. Knowledge: kb_search then kb_read; every answer carries a source tier (T1 engine types … T5 social posts) and a stability, and a T4/T5, fragile or undocumented fact is a lead to check, not a fact. api_lookup reads the mod types of the Claude Code installed here; api_drift says whether the knowledge is behind that build. Community: search_mods, get_mod, browse_new, compare_mods and find_similar read claudemod.com (never its /api/); capability_matrix shows which listed mods use which $ nouns and events; find_capability searches GitHub code for mods using an API. Reuse: mod_source reads a mod's code at a commit; extract_technique copies it under an attribution header with the license, which you keep when pasting. Build: scaffold_mod starts a mod that validates; validate_mod runs claude plugin validate and test. GitHub: github_status, github_login. modsmith never explains how to get around permission prompts, safety hooks, approval checks or the auto-mode classifier.";
@@ -68,18 +71,24 @@ export function createServer(options: ServerOptions): McpServer {
   };
   const types = options.types ?? (async () => loadTypes({ env, build: await claudeBuild() }));
 
-  const server = new McpServer({ name: SERVER_NAME, version: typeof __MODSMITH_VERSION__ === "string" ? __MODSMITH_VERSION__ : "dev" }, { instructions: INSTRUCTIONS });
-  const kb = createKnowledgeBase([{ origin: "shipped", root: options.knowledgeRoot, indexFile: options.indexFile }]);
-
-  registerKnowledge(server, { kb, ratings: new Ratings(), now });
-  registerCatalog(server, { catalog, github });
-  registerSource(server, { catalog, github });
-  registerDev(server, { exec });
-  registerAuth(server, auth);
-  registerViews(
-    server,
-    { catalog, github, auth, manifest: options.manifest ?? (shippedManifest as ApiNames), types, capabilities: options.capabilities ?? SHIPPED_CAPABILITIES },
-    options.viewHtml ?? appHtml(),
-  );
-  return server;
+  return createCoreServer({
+    version: typeof __MODSMITH_VERSION__ === "string" ? __MODSMITH_VERSION__ : "dev",
+    instructions: INSTRUCTIONS,
+    kb: createKnowledgeBase([{ origin: "shipped", root: options.knowledgeRoot, indexFile: options.indexFile }]),
+    ratings: new Ratings(),
+    catalog,
+    github,
+    auth,
+    manifest: options.manifest ?? (shippedManifest as ApiNames),
+    types,
+    capabilities: options.capabilities ?? SHIPPED_CAPABILITIES,
+    now,
+    viewHtml: options.viewHtml ?? appHtml(),
+    views: VIEW_SPECS,
+    codeSearch: true,
+    more: (server) => {
+      registerDev(server, { exec });
+      registerAuth(server, auth);
+    },
+  });
 }

@@ -58,6 +58,7 @@ export const githubLoginView = viewSpec<z.infer<z.ZodObject<typeof loginInput>>,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   run: ({ check }, { auth }) =>
     viewGuarded(async () => {
+      if (!auth) throw refusal("This server has no GitHub sign-in. Use modsmith in Claude Code to sign in.");
       if (check) {
         const r = await auth.pollDevice();
         if (r.state === "done") return signIn("done", `Signed in to GitHub${r.login ? ` as @${r.login}` : ""}. The token is saved in ${r.savedTo}.`, { login: r.login });

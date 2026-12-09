@@ -246,8 +246,12 @@ export const compareModsView = viewSpec<z.infer<z.ZodObject<typeof compareInput>
 /** The catalog's view tools, which register.ts registers through the kit. */
 export const CATALOG_VIEWS = [searchModsView, getModView, browseNewView, compareModsView] as const;
 
-/** Registers the catalog's plain tools; the view tools register through the kit. */
-export function registerCatalog(server: Server, ctx: CatalogContext): void {
+/**
+ * Registers the catalog's plain tools; the view tools register through the kit.
+ * find_capability needs a GitHub token, so the remote Worker, which has none,
+ * leaves it out with codeSearch: false.
+ */
+export function registerCatalog(server: Server, ctx: CatalogContext, options: { codeSearch?: boolean } = {}): void {
   server.registerTool(
     "find_similar",
     {
@@ -280,6 +284,8 @@ export function registerCatalog(server: Server, ctx: CatalogContext): void {
         );
       }),
   );
+
+  if (options.codeSearch === false) return;
 
   server.registerTool(
     "find_capability",
