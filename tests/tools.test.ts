@@ -170,3 +170,22 @@ describe("source tools", () => {
     assert.match(r.text, /needs a GitHub token/);
   });
 });
+
+describe("event extraction", () => {
+  it("reads op events and expands classic hook events", () => {
+    const dts = `declare module 'claude-code' {
+  export type OpEventOf = {
+      'ui.close': PaneCloseInput;
+  };
+  export type ClassicEventOf = {
+      [E in ClassicHookEvent as \`classic.\${E}\`]: ClassicHookInputs[E];
+  };
+  type A = { hook_event_name: 'PreToolUse' };
+  type B = { hook_event_name: 'Stop' };
+}`;
+    const n = extractNames(dts, "x");
+    assert.ok(n.events.includes("ui.close"));
+    assert.ok(n.events.includes("classic.PreToolUse"));
+    assert.ok(n.events.includes("classic.Stop"));
+  });
+});
