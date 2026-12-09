@@ -1,0 +1,5 @@
+{
+  "comment": "The size budget of each built app in dist/apps/, in bytes raw and gzipped; build.mjs fails over it. The kit template's budget (768 KB, 210 KB gzipped): a React view on the kit's view export carries React, the MCP SDK's message schemas with zod and ext-apps. The file travels with every resources/read, so its size is a cost on every render.",
+  "maxBytes": 786432,
+  "maxGzipBytes": 215040
+}

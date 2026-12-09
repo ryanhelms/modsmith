@@ -9,20 +9,31 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run typecheck && node scripts/okf-check.mjs && node --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "test": "npm run typecheck && node scripts/okf-check.mjs && node --test tests/*.test.ts && vitest run --config src/apps/vite.config.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/apps/tsconfig.json",
+    "capabilities": "node scripts/capability-matrix.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@ryanhelms/mcp-kit": "0.1.1",
     "@ryanhelms/okf": "0.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
     "esbuild": "^0.28.2",
-    "typescript": "7.0.2"
+    "jsdom": "29.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "4.1.12"
   },
   "license": "MIT"
 }

@@ -1,14 +1,17 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { TypesFile } from "../src/server/api/types.ts";
+import type { ApiNames, TypesFile } from "../src/server/api/types.ts";
 import type { Exec, ExecResult } from "../src/server/exec.ts";
 import type { Fetch } from "../src/server/net.ts";
 import { createServer } from "../src/server/server.ts";
+import type { Capabilities } from "../src/server/views/capabilities.ts";
 
 export const fixture = (p: string): string => readFileSync(fileURLToPath(new URL(`./fixtures/${p}`, import.meta.url)), "utf8");
 export const KNOWLEDGE = fileURLToPath(new URL("../knowledge/", import.meta.url));
@@ -47,14 +50,28 @@ export function fakeExec(table: Record<string, Partial<ExecResult>>): { exec: Ex
   return { exec, calls };
 }
 
+/** A stand-in for dist/apps/mods.html, so the server tests need no build. */
+export const TEST_VIEW_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>modsmith test view</title></head><body><div id="root"></div></body></html>';
+
 export interface Harness {
   call: (name: string, args?: Record<string, unknown>) => Promise<{ text: string; isError: boolean }>;
+  /** The whole result: structuredContent, _meta and all. */
+  raw: (name: string, args?: Record<string, unknown>) => Promise<CallToolResult>;
+  client: Client;
+  server: McpServer;
   urls: string[];
   execCalls: string[];
 }
 
 export async function harness(
-  options: { routes?: Record<string, Route>; exec?: Record<string, Partial<ExecResult>>; env?: Record<string, string>; types?: TypesFile | null } = {},
+  options: {
+    routes?: Record<string, Route>;
+    exec?: Record<string, Partial<ExecResult>>;
+    env?: Record<string, string>;
+    types?: TypesFile | null;
+    manifest?: ApiNames;
+    capabilities?: Capabilities;
+  } = {},
 ): Promise<Harness> {
   const { fetch, urls } = fakeFetch(options.routes ?? {});
   const { exec, calls } = fakeExec(options.exec ?? {});
@@ -69,6 +86,9 @@ export async function harness(
     // Never the real home folder: a saved sign-in goes to a fresh temp file.
     tokenFile: join(mkdtempSync(join(tmpdir(), "modsmith-test-")), "github-token"),
     platform: "linux",
+    viewHtml: { text: TEST_VIEW_HTML },
+    ...(options.manifest ? { manifest: options.manifest } : {}),
+    ...(options.capabilities ? { capabilities: options.capabilities } : {}),
   });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test", version: "1" });
@@ -76,6 +96,9 @@ export async function harness(
   return {
     urls,
     execCalls: calls,
+    client,
+    server,
+    raw: async (name, args = {}) => (await client.callTool({ name, arguments: args })) as CallToolResult,
     call: async (name, args = {}) => {
       const r = (await client.callTool({ name, arguments: args })) as { content: { type: string; text: string }[]; isError?: boolean };
       return { text: r.content.map((c) => c.text).join("\n"), isError: r.isError === true };
