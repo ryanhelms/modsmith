@@ -1,26 +1,43 @@
 {
   "name": "modsmith",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build-time only. Installers run dist/, which bundles every dependency.",
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "node -e \"console.log('no build yet: phase 2 adds build.mjs')\"",
-    "test": "npm run typecheck && node scripts/okf-check.mjs",
-    "typecheck": "tsc --noEmit"
+    "build": "node build.mjs",
+    "build:worker": "node build.mjs --worker && wrangler deploy --dry-run --outdir dist-worker/bundle",
+    "dev:worker": "node build.mjs --worker && wrangler dev",
+    "test": "npm run typecheck && node scripts/okf-check.mjs && node scripts/check-deps.mjs && node --test test/*.spec.ts && vitest run --config src/apps/vite.config.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/apps/tsconfig.json",
+    "test:mod": "claude plugin validate --strict . && claude plugin test .",
+    "capabilities": "node scripts/capability-matrix.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@ryanhelms/mcp-kit": "0.1.1",
     "@ryanhelms/okf": "0.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
-    "typescript": "7.0.2"
-  }
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "esbuild": "^0.28.2",
+    "jsdom": "29.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "4.1.12",
+    "wrangler": "4.172.1"
+  },
+  "license": "MIT"
 }

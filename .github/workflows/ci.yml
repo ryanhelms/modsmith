@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -29,3 +29,4 @@ jobs:
       - run: npm test
       - run: npm install -g @anthropic-ai/claude-code@2.1.339
       - run: claude plugin validate --strict .
+      - run: claude plugin test .

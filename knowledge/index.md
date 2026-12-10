@@ -27,6 +27,8 @@ Stability is `stable` (documented and typed), `undocumented` (works, not promise
 - [Look](/look/index.md) - themes, colors, backdrops, sound and style.
 - [State](/state/index.md) - atoms, `$.state`, `$.store` and type contracts.
 
+- [Community techniques](/community/index.md) - T4 techniques read from community mods, each a lead to check, with its source and commit.
+
 ## Shipping a mod
 
 - [Testing](/testing/index.md) - `claude plugin validate`, `claude plugin test`, type-checking and the debug log.

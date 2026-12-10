@@ -1,5 +1,9 @@
 node_modules/
 dist/
+# The remote Worker: its knowledge data (build.mjs --worker), wrangler's bundle and local state.
+dist-worker/
+.wrangler/
+.dev.vars*
 *.log
 .DS_Store
 .env
@@ -11,3 +15,10 @@ bin/
 snapshots/
 .claude/*.local.md
 .claude/settings.local.json
+
+# Community mod sources fetched by scripts/crawl.ts for writing T4 concepts.
+# Third-party code with mixed licenses: never commit or ship it.
+/community/
+
+# claude plugin eval run output: reports, transcripts, aggregate JSON. evals/RESULTS.md is kept.
+evals/results/

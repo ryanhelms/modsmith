@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ClaudeMod — Latest Claude Code Mods</title>
+    <link>https://claudemod.com</link>
+    <description>The community hub for Claude Code Mods — in-process TypeScript plugins, skills, MCP servers, hooks, and more.</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 08 Dec 2026 22:10:13 GMT</lastBuildDate>
+    <atom:link href="https://claudemod.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Horcrux</title>
+      <link>https://claudemod.com/mods/horcrux</link>
+      <guid isPermaLink="true">https://claudemod.com/mods/horcrux</guid>
+      <pubDate>Sun, 22 Nov 2026 14:48:40 GMT</pubDate>
+      <category>mod/while-you-wait</category>
+      <description>Fixture text: a small game that&apos;s played while Claude works &amp; waits. (by @karanb192 · 6 GitHub stars · Access: UI Only)</description>
+    </item>
+    <item>
+      <title>Statecraft</title>
+      <link>https://claudemod.com/mods/statecraft</link>
+      <guid isPermaLink="true">https://claudemod.com/mods/statecraft</guid>
+      <pubDate>Thu, 03 Dec 2026 14:31:53 GMT</pubDate>
+      <category>plugin</category>
+      <description>Fixture text: a plugin listed without a star count. (by @rolottr)</description>
+    </item>
+    <item>
+      <title>fast-anything</title>
+      <link>https://claudemod.com/mods/fast-anything</link>
+      <guid isPermaLink="true">https://claudemod.com/mods/fast-anything</guid>
+      <pubDate>Sat, 21 Nov 2026 14:40:27 GMT</pubDate>
+      <category>plugin</category>
+      <description>Fixture text: a plugin with a four-digit star count (and a parenthesis). (by @EL4CTEO · 6,962 GitHub stars)</description>
+    </item>
+  </channel>
+</rss>
