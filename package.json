@@ -11,7 +11,7 @@
     "build": "node build.mjs",
     "build:worker": "node build.mjs --worker && wrangler deploy --dry-run --outdir dist-worker/bundle",
     "dev:worker": "node build.mjs --worker && wrangler dev",
-    "test": "npm run typecheck && node scripts/okf-check.mjs && node --test test/*.spec.ts && vitest run --config src/apps/vite.config.ts",
+    "test": "npm run typecheck && node scripts/okf-check.mjs && node scripts/check-deps.mjs && node --test test/*.spec.ts && vitest run --config src/apps/vite.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/apps/tsconfig.json",
     "test:mod": "claude plugin validate --strict . && claude plugin test .",
     "capabilities": "node scripts/capability-matrix.ts"

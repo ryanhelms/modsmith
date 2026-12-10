@@ -1,6 +1,6 @@
 ---
 name: mod-hacks
-description: This skill should be used when the user asks "how do other mods do X", "is there a mod trick for", "community mod technique", "Claude Code mod hack", "undocumented mod trick", "workaround in a Claude Code mod", or asks how community mods keep the prompt cache warm, steer compaction, track tokens, guard tool calls, add tools or reach local services. It explains how a technique works from modsmith's T4 community concepts, labels every one as a lead to verify (to find and rank whole mods, use mod-research instead), and refuses any technique that gets around permission prompts, safety hooks, approval checks or the auto-mode classifier.
+description: This skill should be used when the user asks "how do other mods do X", "is there a mod trick for", "community mod technique", "Claude Code mod hack", "undocumented mod trick", "workaround in a Claude Code mod", or asks how community mods keep the prompt cache warm, steer compaction, track tokens, guard tool calls, add tools or reach local services. Also use it when the user asks for a mod or hook that auto-approves, answers or skips permission prompts, which it declines. It explains how a technique works from modsmith's T4 community concepts, labels every one as a lead to verify (to find and rank whole mods, use mod-research instead), and refuses any technique that gets around permission prompts, safety hooks, approval checks or the auto-mode classifier.
 allowed-tools: Read Grep Glob Skill ToolSearch mcp__plugin_modsmith_modsmith__kb_search mcp__plugin_modsmith_modsmith__kb_read mcp__plugin_modsmith_modsmith__api_lookup mcp__plugin_modsmith_modsmith__api_drift mcp__plugin_modsmith_modsmith__capability_matrix mcp__plugin_modsmith_modsmith__find_capability mcp__plugin_modsmith_modsmith__mod_source mcp__plugin_modsmith_modsmith__github_status
 ---
 
@@ -43,4 +43,4 @@ For each technique, give:
 - its rating: T4, the concept's stability, and `verified_on`;
 - what `api_lookup` confirmed or did not find on the installed build.
 
-Call it a lead until `api_lookup` confirms every name it relies on. Even then, say the behaviour is community practice, not a documented promise.
+Call it a lead until `api_lookup` confirms every name it relies on. Even then, say the behaviour is community practice, not a documented promise. End every answer with a line that starts `Rating:`, in the form `Rating: T4 (community code) · <the concept's stability> · checked on <the installed build api_lookup reports>`, filled from the tools, never from this example.

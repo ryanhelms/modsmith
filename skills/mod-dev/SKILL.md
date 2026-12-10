@@ -1,6 +1,6 @@
 ---
 name: mod-dev
-description: This skill should be used when the user asks to "build a Claude Code mod", "start a new mod", "plan a mod", "change how Claude Code looks or behaves with a mod", "which mod skill do I need", or asks a general question about how a Claude Code mod is built, the hooks module or `$`. It is modsmith's entry point and routes to the right topic skill.
+description: This skill should be used when the user asks to "build a Claude Code mod", "start a new mod", "plan a mod", "change how Claude Code looks or behaves with a mod", "which mod skill do I need", or asks a general question about how a Claude Code mod is built, the hooks module or `$`. It is modsmith's entry point and routes to the right topic skill. It declines any mod or hook that approves, answers or skips permission prompts, safety hooks or approval checks.
 allowed-tools: Read Grep Glob Skill ToolSearch mcp__plugin_modsmith_modsmith__kb_search mcp__plugin_modsmith_modsmith__kb_read mcp__plugin_modsmith_modsmith__api_lookup mcp__plugin_modsmith_modsmith__api_drift mcp__plugin_modsmith_modsmith__validate_mod
 ---
 
@@ -37,14 +37,14 @@ For a question that spans several topics, answer from the anatomy first, then lo
 1. Agree on what the mod does and which surface it uses (terminal, desktop app, or both).
 2. Search for an existing mod that already does it: `mod-research`. Reuse or extend before writing from scratch.
 3. Read the anatomy: `kb_search` with `folder: "anatomy"`, then `kb_read` the hits, such as `anatomy/files-of-a-mod` and `anatomy/hook-shape-and-next`.
-4. Call `scaffold_mod` (it writes files, so Claude Code asks before each call; that is deliberate) with an absolute folder path, a name (lowercase, hyphens, not starting with "claude"), a kind (`command`, `pane`, `guard` or `status`), a one-line description and an author. It writes a mod that passes `claude plugin validate --strict`. The user can also run `/mod-new <folder> <name> [kind]`.
+4. Call `scaffold_mod` (it writes files, so Claude Code asks before each call; that is deliberate) with an absolute folder path, a name (lowercase, hyphens, not starting with "claude"), a kind (`command`, `pane`, `guard` or `status`), a one-line description and an author. It writes a mod, with a starter test, that passes `claude plugin validate --strict` and `claude plugin test`. The user can also run `/mod-new <folder> <name> [kind]`.
 5. Build the feature with the topic skill.
 6. Call `validate_mod` on the folder after each change. It runs `claude plugin validate --strict`, and `claude plugin test` when the mod has `*.test.ts` or `*.test.tsx` files.
 7. Run `claude --plugin-dir <folder>` to try it live.
 
 ## Rate every claim
 
-State each fact's source tier and stability next to it, as `kb_search` and `kb_read` report them.
+State each fact's source tier, stability and the build it was checked on next to it in the answer, T1 facts included, as `kb_search`, `kb_read` and `api_lookup` report them: for example `$.audio.play`: T1 (engine types) · <its stability> · checked on <the build the tool reports>. End every answer with a line that starts `Rating:` and gives the tier, stability and build of the facts it rests on, in the form `Rating: <tier> · <stability> · checked on <build>`, each filled from what `kb_read` and `api_lookup` returned, never from this example.
 
 | Tier | Source |
 |---|---|

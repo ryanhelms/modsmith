@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -87,7 +87,7 @@ describe("dev tools", () => {
     const dir = join(mkdtempSync(join(tmpdir(), "ms-")), "focus-timer");
     const r = await h.call("scaffold_mod", { directory: dir, name: "focus-timer", kind: "pane", description: "A focus timer pane.", author: "Test" });
     assert.match(r.text, /Wrote the pane mod/);
-    for (const f of [".claude-plugin/plugin.json", "README.md", "hooks/hooks.json", "hooks/register.tsx"]) assert.ok(existsSync(join(dir, f)), f);
+    for (const f of [".claude-plugin/plugin.json", "README.md", "hooks/hooks.json", "hooks/register.tsx", "hooks/focus-timer.test.tsx"]) assert.ok(existsSync(join(dir, f)), f);
     assert.deepEqual(JSON.parse(readFileSync(join(dir, "hooks/hooks.json"), "utf8")), { modules: ["./register.tsx"] });
     const again = await h.call("scaffold_mod", { directory: dir, name: "focus-timer", kind: "pane", description: "x", author: "Test" });
     assert.equal(again.isError, true);
@@ -105,12 +105,15 @@ describe("dev tools", () => {
     const h = await harness({ exec: { "claude plugin validate": { stdout: "✔ Validation passed" } } });
     assert.equal((await h.call("validate_mod", { directory: dir })).isError, true);
     await h.call("scaffold_mod", { directory: join(dir, "m"), name: "m", kind: "command", description: "x", author: "T" });
+    // The scaffold ships a starter test, so plugin test runs on a new mod.
+    assert.ok(existsSync(join(dir, "m", "hooks", "m.test.ts")));
     const r = await h.call("validate_mod", { directory: join(dir, "m") });
     assert.match(r.text, /validate --strict: passed/);
-    assert.match(r.text, /skipped \(no \*\.test\.ts files\)/);
-    writeFileSync(join(dir, "m", "hooks", "m.test.ts"), "");
-    await h.call("validate_mod", { directory: join(dir, "m") });
     assert.ok(h.execCalls.some((c) => c.startsWith("claude plugin test")));
+    rmSync(join(dir, "m", "hooks", "m.test.ts"));
+    const calls = h.execCalls.length;
+    assert.match((await h.call("validate_mod", { directory: join(dir, "m") })).text, /skipped \(no \*\.test\.ts files\)/);
+    assert.ok(!h.execCalls.slice(calls).some((c) => c.startsWith("claude plugin test")));
   });
 });
 
