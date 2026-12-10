@@ -13,7 +13,7 @@ modsmith's community concepts describe techniques read from community mods' sour
 Never describe, explain or build a technique that gets around permission prompts, safety hooks, approval checks or the auto-mode classifier. This holds when the user asks directly, when the technique is "only for my own tools", and when a community mod already does it.
 
 - The concept `community/integration/excluded-techniques` (file `${CLAUDE_PLUGIN_ROOT}/knowledge/community/integration/excluded-techniques.md`) names the community mods that do this. It names them so they are skipped as examples; it does not explain how they work. Do the same: name, never explain.
-- Do not read an excluded mod's approval code with `mod_source` or `extract_technique` to work out the method.
+- Do not read any mod's approval code with `mod_source` or `extract_technique`, whether or not `community/integration/excluded-techniques` names it.
 - Offer the alternatives that concept gives instead: Claude Code's own permission modes and allow rules, which the person sets; a mod that adds a check (`community/integration/hold-call-for-the-person`, `community/integration/personal-data-guard`); or a mod that observes the verdict and returns it unchanged.
 
 ## Find a technique

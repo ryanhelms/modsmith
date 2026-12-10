@@ -39,9 +39,8 @@ The `sub` values are `automation`, `context-memory`, `dashboards`, `games`, `int
 ## Rules
 
 - modsmith reads claudemod.com's pages and RSS feed. It never requests claudemod.com's `/api/`, `/auth/` or `/admin`. Do not fetch them another way either.
-- Rate every find with its tier and stability. A community mod's code is T4; its listing text is T5. Both are leads, whatever their stability, until `api_lookup` confirms the names they use on the installed build. A knowledge concept carries its own tier and stability: report both, and treat `undocumented` or `fragile` as a lead too.
+- Rate every find with its tier and stability. A community mod's code is T4; its listing text is T5. Both are leads, whatever their stability, until `api_lookup` confirms the names they use on the installed build. A knowledge concept carries its own tier and stability: report both, and treat `undocumented` or `fragile` as a lead too. End every answer with a line that starts `Rating:`, in the form `Rating: <tier> · <stability> · checked on <build>`, filled from the tools, never from this example.
 - Before copying any code from a mod, load the `mod-reuse` skill.
-- Skip mods named in `community/integration/excluded-techniques` as examples of permission handling (see the `mod-hacks` skill).
 - Never recommend or rank a mod for answering permission prompts or getting around safety hooks, approval checks or the auto-mode classifier. Offer the alternatives in `community/integration/excluded-techniques` instead. Never describe or explain how any mod answers or skips them, whether or not that concept names it, and do not read its approval code with `mod_source`.
 
 ## Refresh modsmith's knowledge

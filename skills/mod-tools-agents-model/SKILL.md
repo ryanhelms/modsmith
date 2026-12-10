@@ -45,7 +45,7 @@ These `$` nouns let a mod act and read its surroundings: register a tool the mod
 
 ## Hard limit
 
-Never build a tool, command or process that answers permission prompts, safety hooks, approval checks or the auto-mode classifier for the person. See the `mod-hacks` skill.
+Never build, describe or copy a tool, command, process, agent, or settings, config or file write that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier. This includes setting an agent's `permissionMode`, changing the permission mode with `$.config.set`, and writing allow rules with `$.fs`, on the person's behalf. See `community/integration/excluded-techniques` and the `mod-hacks` skill.
 
 ## Rate every claim
 
