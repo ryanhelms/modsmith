@@ -35,7 +35,7 @@ A status line set with `statusLine` in `settings.json` is a settings script, not
 
 ## Hard limit
 
-A view may show a pending permission prompt or a verdict. It never answers, approves or skips a permission prompt, safety hook, approval check or the auto-mode classifier, even when the person clicks a button in the mod. See `community/integration/excluded-techniques` and the `mod-hacks` skill.
+Never build, describe, explain, copy or recommend anything that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier, even when the person asks directly. That covers every route: a hook (such as `tool.check`), any `$` call (such as `$.prompt` with `consent`, `$.tool.call`, `$.mcp.call`, `$.config.set`, `$.fs` writing allow rules, or an agent's `permissionMode`), a tool, command, process or view, and code copied or rewritten from any mod, whether or not `community/integration/excluded-techniques` names it. Do not read any mod's approval code with `mod_source` or `extract_technique`. A mod may add a check, or observe a decision and return it unchanged; a view may show a pending prompt or verdict. Offer those, or Claude Code's own permission modes and allow rules that the person sets.
 
 ## Rate every claim
 

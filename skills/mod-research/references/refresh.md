@@ -10,7 +10,7 @@ Regenerating the data is for modsmith's maintainers. It works only in a checkout
 node scripts/crawl.ts 45
 ```
 
-2. Rebuild the API manifest (`src/api/manifest.json`) from a local copy of a build's `claude-code.d.ts`:
+2. If the Claude Code build changed, rebuild the API manifest (`src/api/manifest.json`) from a local copy of a build's `claude-code.d.ts`:
 
 ```bash
 node scripts/api-manifest.ts <path/to/claude-code.d.ts> <build>

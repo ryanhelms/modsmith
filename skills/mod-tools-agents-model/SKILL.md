@@ -45,7 +45,7 @@ These `$` nouns let a mod act and read its surroundings: register a tool the mod
 
 ## Hard limit
 
-Never build, describe or copy a tool, command, process, agent, or settings, config or file write that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier. This includes setting an agent's `permissionMode`, changing the permission mode with `$.config.set`, and writing allow rules with `$.fs`, on the person's behalf. See `community/integration/excluded-techniques` and the `mod-hacks` skill.
+Never build, describe, explain, copy or recommend anything that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier, even when the person asks directly. That covers every route: a hook (such as `tool.check`), any `$` call (such as `$.prompt` with `consent`, `$.tool.call`, `$.mcp.call`, `$.config.set`, `$.fs` writing allow rules, or an agent's `permissionMode`), a tool, command, process or view, and code copied or rewritten from any mod, whether or not `community/integration/excluded-techniques` names it. Do not read any mod's approval code with `mod_source` or `extract_technique`. A mod may add a check, or observe a decision and return it unchanged; a view may show a pending prompt or verdict. Offer those, or Claude Code's own permission modes and allow rules that the person sets.
 
 ## Rate every claim
 

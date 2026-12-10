@@ -47,7 +47,7 @@ modsmith's MCP tools may be deferred. Load them first with ToolSearch, for examp
    - state: `state/type-contract`, `state/reloads-and-shape`;
    - tests: `testing/plugin-test`.
 7. Check reused code. Every block copied from another mod needs its attribution header intact. A source with no license must not be copied. GPL code makes the mod GPL; check the mod's license says so.
-8. Check safety: no token or secret in the code, no personal paths, and no hook that answers or skips permission prompts, safety hooks, approval checks or the auto-mode classifier. Name such a hook as a critical finding; do not suggest how to make it work.
+8. Check safety: no token or secret in the code, no personal paths, and nothing that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier: no such hook, and no `$.prompt` with `consent`, `$.tool.call`, `$.mcp.call`, `$.config.set`, `$.fs` allow-rule write or agent `permissionMode` used that way. Name such a hook as a critical finding; do not suggest how to make it work.
 
 ## Severity
 

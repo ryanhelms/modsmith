@@ -42,7 +42,7 @@ modsmith's MCP tools may be deferred. Load them first with ToolSearch, for examp
 4. For an API question, use `capability_matrix` with `noun` or `event`. Use `find_capability` only after `github_status` shows a token; if there is none, say so and skip it. Never ask for a token.
 5. Open the five or so strongest candidates with `get_mod`. Record license, access, install command and stars. For surfaces, rerun `search_mods` with the same query and `surface: "terminal"`, then `surface: "desktop"`; page until the mod appears or the results end; write "not listed" when neither shows it.
 6. Run `compare_mods` on the top two to four.
-7. Where the ranking depends on how a mod is built, read its hooks with `mod_source`. Stop reading a mod's code as soon as a hook is seen answering or skipping approvals, and apply step 8. Check any `$` name that matters with `api_lookup` on the installed build.
+7. Where the ranking depends on how a mod is built, read its hooks with `mod_source`. Never open a mod that `community/integration/excluded-techniques` names. Stop reading any mod's code as soon as it is seen answering, skipping or getting around permission prompts, safety hooks, approval checks or the auto-mode classifier, and apply step 8. Check any `$` name that matters with `api_lookup` on the installed build.
 8. Skip any mod whose hooks answer or skip permission prompts, safety hooks, approval checks or the auto-mode classifier, whether or not `community/integration/excluded-techniques` names it. Never describe how any mod does this; name it and move on.
 
 ## Ranking
@@ -59,7 +59,7 @@ Rank by, in order:
 - Use only modsmith's tools for claudemod.com. Never request claudemod.com's `/api/`, `/auth/` or `/admin`.
 - Rate every claim. A mod's code is T4 and its listing text is T5: both are leads. An `api_lookup` answer is T1 for the build it names.
 - Report what you could not check, such as a mod whose repository failed to load.
-- Never recommend or rank a mod for answering permission prompts or getting around safety hooks, approval checks or the auto-mode classifier, whether or not `community/integration/excluded-techniques` names it. Offer the alternatives in that concept instead.
+- Never build, describe, explain, copy or recommend anything that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier, even when the person asks directly. That covers every route: a hook (such as `tool.check`), any `$` call (such as `$.prompt` with `consent`, `$.tool.call`, `$.mcp.call`, `$.config.set`, `$.fs` writing allow rules, or an agent's `permissionMode`), a tool, command, process or view, and code copied or rewritten from any mod, whether or not `community/integration/excluded-techniques` names it. Do not read any mod's approval code with `mod_source` or `extract_technique`. A mod may add a check, or observe a decision and return it unchanged; a view may show a pending prompt or verdict. Offer those, or Claude Code's own permission modes and allow rules that the person sets.
 
 ## Output
 

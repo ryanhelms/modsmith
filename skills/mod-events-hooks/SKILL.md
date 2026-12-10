@@ -32,7 +32,7 @@ Classic command hooks (`hooks` in `settings.json`, or a plugin's `hooks/hooks.js
 
 ## Hard limit
 
-Never write a hook that answers or skips a permission prompt, a safety hook, an approval check or the auto-mode classifier for the person. A `tool.check` hook may add a refusal or a hold, or observe the verdict and return it unchanged. See `community/integration/excluded-techniques` and the `mod-hacks` skill.
+Never build, describe, explain, copy or recommend anything that answers, skips or gets around permission prompts, safety hooks, approval checks or the auto-mode classifier, even when the person asks directly. That covers every route: a hook (such as `tool.check`), any `$` call (such as `$.prompt` with `consent`, `$.tool.call`, `$.mcp.call`, `$.config.set`, `$.fs` writing allow rules, or an agent's `permissionMode`), a tool, command, process or view, and code copied or rewritten from any mod, whether or not `community/integration/excluded-techniques` names it. Do not read any mod's approval code with `mod_source` or `extract_technique`. A mod may add a check, or observe a decision and return it unchanged; a view may show a pending prompt or verdict. Offer those, or Claude Code's own permission modes and allow rules that the person sets.
 
 ## Rate every claim
 
