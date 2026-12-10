@@ -3,7 +3,7 @@
   "displayName": "Modsmith",
   "version": "0.2.1",
   "headline": "Build and validate Claude Code mods with live API drift checks",
-  "summary": "Source-rated mod knowledge bundle, live Claude Code build API inspection, claudemod.com search, attribution reuse, and Mod Studio MCP App views.",
+  "summary": "Source-rated OKF mod knowledge bundle (199 concepts), 17-tool MCP server with live Claude Code build inspection and 9 interactive MCP App view URIs, Mod Studio /mods pane, 10 skills, 2 agents, and a read-only Cloudflare Worker for claude.ai.",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/ryanhelms/modsmith",
@@ -13,52 +13,52 @@
     {
       "id": "claude",
       "label": "Claude Code",
-      "command": "/plugin install modsmith --marketplace ryanhelms/marketplace",
-      "note": "Includes 10 topic skills, modsmith MCP server, and Mod Studio views."
+      "command": "claude plugin marketplace add ryanhelms/marketplace && claude plugin install modsmith@ryanhelms",
+      "note": "Includes 10 topic skills, 2 agents, 17 MCP tools, 9 MCP App view URIs, and the Mod Studio pane (/mods)."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
       "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
-      "note": "Returns full structured text answers in hosts without MCP App views."
+      "note": "MCP server returns full structured text answers in hosts without MCP App views."
     },
     {
       "id": "antigravity",
       "label": "Google Antigravity",
       "command": "cp -R plugins/modsmith ~/.gemini/config/plugins/modsmith",
-      "note": "Renders interactive Mod Studio UI views via ui://mods/<view>/v1."
+      "note": "Renders interactive MCP App views via ui://mods/<view>/v1 (gallery, new, detail, compare, matrix, technique, signin, api, drift)."
     }
   ],
   "capabilities": [
     {
       "kind": "mcp",
       "name": "modsmith",
-      "summary": "MCP server with knowledge search (kb_search/kb_read), live api_lookup/api_drift, claudemod.com discovery, and scaffold_mod."
+      "summary": "17-tool local stdio MCP server: kb_search/kb_read, live api_lookup/api_drift, claudemod.com catalog & capability_matrix, mod_source/extract_technique, scaffold_mod/validate_mod, and GitHub auth — with 9 ui://mods/<view>/v1 views."
+    },
+    {
+      "kind": "hook",
+      "name": "Mod Studio (/mods)",
+      "summary": "Built-in Claude Code hooks module (hooks/register.tsx) adding the 5-tab /mods pane, 4 commands (/mods, /mod-new, /mod-idea, /mod-kb-refresh), status line, and debounced post-edit validate_mod checks."
+    },
+    {
+      "kind": "worker",
+      "name": "modsmith-mcp (/mcp)",
+      "summary": "Public Cloudflare Worker serving 10 read-only knowledge, catalog, matrix, and attribution tools plus 6 MCP App views over stateless Streamable HTTP for claude.ai."
     },
     {
       "kind": "skill",
-      "name": "mod-dev",
-      "summary": "End-to-end mod authoring workflow grounded in T1 engine types and live api_lookup verification."
+      "name": "mod-dev & 9 topic skills",
+      "summary": "10 source-tiered skills (mod-dev, mod-ui, mod-themes, mod-events-hooks, mod-tools-agents-model, mod-state, mod-testing-sharing, mod-hacks, mod-research, mod-reuse) grounded in T1–T5 authority order."
     },
     {
-      "kind": "skill",
-      "name": "mod-events-hooks",
-      "summary": "Hook lifecycle, event payload schemas, and safe handler patterns across Claude Code builds."
+      "kind": "agent",
+      "name": "mod-researcher & mod-reviewer",
+      "summary": "Read-only prior-art researcher returning ranked shortlists and strict mod reviewer auditing hooks against validate_mod, api_drift, api_lookup, and safety/licensing rules."
     },
     {
-      "kind": "skill",
-      "name": "mod-ui",
-      "summary": "Building interactive panels, themes, and status surfaces with Mod Studio MCP App views."
-    },
-    {
-      "kind": "skill",
-      "name": "mod-reuse",
-      "summary": "Inspect community mods (mod_source) and extract techniques with automated license attribution headers."
-    },
-    {
-      "kind": "skill",
-      "name": "mod-testing-sharing",
-      "summary": "Validate mods strictly against claude plugin validate --strict and prepare marketplace releases."
+      "kind": "knowledge",
+      "name": "OKF 0.2 Knowledge Base",
+      "summary": "199 source-rated concepts across 11 folders (anatomy, events, api, ui, look, state, community, testing, sharing, versions, sources) paired with build 2.1.337 manifest and 42-mod capability matrix."
     }
   ],
   "quickstart": [
@@ -67,24 +67,29 @@
       "command": "claude plugin marketplace add ryanhelms/marketplace && claude plugin install modsmith@ryanhelms"
     },
     {
-      "title": "Build and run modsmith tests locally",
-      "command": "npm ci && npm run build && npm test"
+      "title": "Build and run offline plugin tests locally",
+      "command": "NODE_AUTH_TOKEN=$(gh auth token) npm ci && npm run build && npm test"
     },
     {
-      "title": "Preview the modsmith plugin site locally",
-      "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site install && npm --prefix site run dev"
+      "title": "Preview the modsmith docs portal locally",
+      "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site ci && npm --prefix site run dev"
     }
   ],
   "releases": [
     {
       "version": "0.2.1",
       "date": "2026-12-10",
-      "summary": "Mod Studio MCP App views, live API drift checks, 10 topic skills, and modsmith.helms.ai Cloudflare static site."
+      "summary": "Skill/agent review hardening, canonical OKF 0.2 docs portal on modsmith.helms.ai, plugin-site-rulebook-hub migration, and pre-commit docs-sync checks."
     },
     {
       "version": "0.2.0",
-      "date": "2026-12-09",
-      "summary": "Full modsmith MCP server, claudemod.com search, capability matrix, and attribution reuse tools."
+      "date": "2026-12-10",
+      "summary": "17-tool MCP server, 9 MCP App view URIs, Mod Studio (/mods pane, 4 commands, post-edit checks), 10 topic skills, 2 agents, remote claude.ai Worker, and eval suites."
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-08",
+      "summary": "Initial OKF 0.2 Claude Code mods knowledge bundle and marketplace release."
     }
   ]
 }

@@ -2,5 +2,5 @@
 
 ## Guides
 
-- [Modsmith Overview](overview.md) — Source-tier knowledge model, skills, agents, and installation
-- [Mod Studio](mod-studio.md) — Interactive `/mods` pane, slash commands, status line, and post-edit validation
+- [Modsmith Overview](overview.md) — Source-tier knowledge model, live build checks, installation, and portal mounts
+- [Mod Studio](mod-studio.md) — Interactive `/mods` pane, slash commands, GitHub/API status line, and debounced post-edit validation

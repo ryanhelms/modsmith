@@ -23,7 +23,7 @@
       },
       {
         "id": "components",
-        "label": "Skills & Commands",
+        "label": "Skills & Agents",
         "kind": "plugin-components",
         "skillsPath": "skills",
         "agentsPath": "agents"
@@ -33,8 +33,8 @@
     "strictLooseDocs": true
   },
   "rulebook": {
-    "hub": "plugin-rulebook-hub",
-    "remote": "https://github.com/ryanhelms/plugin-rulebook-hub.git",
+    "hub": "plugin-site-rulebook-hub",
+    "remote": "https://github.com/ryanhelms/plugin-site-rulebook-hub.git",
     "checkInCi": true
   },
   "orgDeps": {
