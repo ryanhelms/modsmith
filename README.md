@@ -31,6 +31,37 @@ In hosts that draw MCP App views, nine tools also return a view. Every one still
 
 One single-file app, `dist/apps/mods.html`, draws them all at `ui://mods/<view>/v1`.
 
+## Skills and agents
+
+Claude loads a skill when your request matches it. Each topic skill sends Claude to the same sources in this order:
+
+1. The `plugin-authoring` skill bundled with your Claude Code build, the primary source.
+2. modsmith's knowledge, through `kb_search` and `kb_read`.
+3. `api_lookup`, for the exact names in your build.
+4. Community techniques, as leads only.
+
+Every answer states each fact's source tier and stability. A T4 or T5, undocumented or fragile fact is a lead to check with `api_lookup`.
+
+| Skill | Use it to |
+|---|---|
+| `mod-dev` | Start here: plan a mod, scaffold it, and route to a topic skill |
+| `mod-ui` | Draw panes, the band above the prompt, tool rows, context menus, status lines and toasts |
+| `mod-themes` | Theme Claude Code: colors, grounds, backdrops, sound and message style |
+| `mod-events-hooks` | Hook events with `on` and `next`: tool calls, prompts, turns, sessions, matchers |
+| `mod-tools-agents-model` | Use the host and session nouns: tools, commands, agents, the model, MCP servers, host programs, the session, files, the clock, settings, `userConfig` and sound |
+| `mod-state` | Keep values in atoms, `$.state`, the transcript or `$.store` |
+| `mod-testing-sharing` | Validate, test and debug a mod; publish and version it |
+| `mod-hacks` | Learn how community mods do something; each technique is a lead to check |
+| `mod-research` | Find, compare and rank mods on claudemod.com; refresh modsmith's data |
+| `mod-reuse` | Copy code from another mod under its attribution header, if its license allows |
+
+| Agent | What it returns |
+|---|---|
+| `mod-researcher` | A ranked shortlist of existing mods for a need, with sources |
+| `mod-reviewer` | A review of a mod folder against the knowledge, your build's types and `validate_mod`, with findings by severity |
+
+No skill or agent explains how to get around permission prompts, safety hooks, approval checks or the auto-mode classifier.
+
 ## Mod Studio
 
 modsmith is also a mod of its own. Its hooks module (`hooks/register.tsx`) adds a pane, a status line, four commands and a check after each edit to a mod. It reaches the server above only through `$.mcp`, as `plugin:modsmith:modsmith`.

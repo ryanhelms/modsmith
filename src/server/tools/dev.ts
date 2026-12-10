@@ -25,8 +25,8 @@ function keyLines(out: string): string[] {
   return out
     .split("\n")
     .map((l) => l.trimEnd())
-    .filter((l) => /^(✔|✘|⚠)|❯|error|Error|Fix:/.test(l))
-    .slice(0, 60);
+    .filter((l) => /^(✔|✘|⚠|Hosts)|❯|error|Error|Fix:/.test(l))
+    .slice(0, 80);
 }
 
 export function registerDev(server: Server, ctx: DevContext): void {

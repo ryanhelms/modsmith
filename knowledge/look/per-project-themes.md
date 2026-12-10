@@ -8,7 +8,7 @@ generated:
   by: "process:claude-opus-5-5"
   at: "2026-12-08T23:30:00Z"
 stale_after: "2027-03-08T23:30:00Z"
-source_tier: T1
+source_tier: T3
 stability: undocumented
 verified_on: "2.1.337"
 sources:
