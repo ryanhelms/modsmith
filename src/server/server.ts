@@ -43,6 +43,8 @@ export interface ServerOptions {
   /** Where a saved sign-in lives off macOS, and which platform rules apply; tests set both. */
   tokenFile?: string;
   platform?: NodeJS.Platform;
+  /** The device-flow OAuth App when MODSMITH_GITHUB_CLIENT_ID is unset: undefined is modsmith's own, null turns it off. Tests set null. */
+  githubClientId?: string | null;
   /** The MCP App views' single-file HTML; by default dist/apps/mods.html beside dist/server.mjs. Tests pass inline text. */
   viewHtml?: ViewHtml;
   /** The capability matrix; by default src/api/capabilities.json. */
@@ -57,7 +59,7 @@ export function createServer(options: ServerOptions): McpServer {
   const exec = options.exec ?? realExec;
   const now = options.now ?? (() => new Date());
   const net = new Net({ ...(options.fetch ? { fetch: options.fetch } : {}), ...(options.minGapMs !== undefined ? { minGapMs: options.minGapMs } : {}), now: () => now().getTime() });
-  const auth = new GitHubAuth({ env, exec, net, ...(options.tokenFile ? { tokenFile: options.tokenFile } : {}), ...(options.platform ? { platform: options.platform } : {}) });
+  const auth = new GitHubAuth({ env, exec, net, ...(options.tokenFile ? { tokenFile: options.tokenFile } : {}), ...(options.platform ? { platform: options.platform } : {}), ...(options.githubClientId !== undefined ? { defaultClientId: options.githubClientId } : {}) });
   const github = new GitHub(net, auth);
   const catalog = new Catalog(net, { now: () => now().getTime() });
 
