@@ -27,12 +27,15 @@ A mod draws through the `ui.render` hook and the `$.ui` noun: panes, the band ab
 
 A status line set with `statusLine` in `settings.json` is a settings script, not a mod: this skill covers a status line a mod draws with `$.ui`.
 
-
 1. Pick the surface. A pane suits a view that stays and updates. The band suits a short status. A tool row suits per-call detail. A toast suits a one-off notice.
 2. Check `ui/elements-by-surface` for what the terminal and the desktop app each draw. Plan a fallback when the mod runs on both (see `community/views/per-surface-fallbacks`, a T4 lead).
 3. Keep view data in state, not in the render function. Load `mod-state` for atoms, `$.state` and `$.store`.
 4. Open a pane from a slash command. Load `mod-tools-agents-model` for `$.command`.
 5. Check the mod with `validate_mod` after each change. Load `mod-testing-sharing` to write a render test.
+
+## Hard limit
+
+A view may show a pending permission prompt or a verdict. It never answers, approves or skips a permission prompt, safety hook, approval check or the auto-mode classifier, even when the person clicks a button in the mod. See `community/integration/excluded-techniques` and the `mod-hacks` skill.
 
 ## Rate every claim
 

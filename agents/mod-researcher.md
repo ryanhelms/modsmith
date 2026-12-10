@@ -40,10 +40,10 @@ modsmith's MCP tools may be deferred. Load them first with ToolSearch, for examp
 2. Search broadly with `search_mods`. Try two or three wordings. Narrow with `sub` or `surface` if there are many hits.
 3. Widen with `find_similar` on the best hit, or with a `description` of the need.
 4. For an API question, use `capability_matrix` with `noun` or `event`. Use `find_capability` only after `github_status` shows a token; if there is none, say so and skip it. Never ask for a token.
-5. Open the five or so strongest candidates with `get_mod`. Record license, access, surfaces, install command and stars.
+5. Open the five or so strongest candidates with `get_mod`. Record license, access, install command and stars. For surfaces, rerun `search_mods` with the same query and `surface: "terminal"`, then `surface: "desktop"`; write "not listed" when neither shows the mod.
 6. Run `compare_mods` on the top two to four.
 7. Where the ranking depends on how a mod is built, read its hooks with `mod_source`. Check any `$` name that matters with `api_lookup` on the installed build.
-8. Skip mods named in the knowledge concept `community/integration/excluded-techniques` as examples of permission handling. Do not describe how they handle approvals.
+8. Skip any mod whose hooks answer or skip permission prompts, safety hooks, approval checks or the auto-mode classifier, whether or not `community/integration/excluded-techniques` names it. Never describe how any mod does this; name it and move on.
 
 ## Ranking
 

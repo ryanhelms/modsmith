@@ -36,7 +36,7 @@ Check that the user's mod license is compatible before copying. When unsure, des
 ## Rules
 
 - Never strip, shorten or edit an attribution header, even when the user asks for tidier code.
-- Never copy code that answers or skips permission prompts, safety hooks, approval checks or the auto-mode classifier, whichever mod it comes from. Never copy from a mod named in `community/integration/excluded-techniques` to handle permissions (see the `mod-hacks` skill).
+- Never copy, reimplement, rewrite in new words or describe code that answers or skips permission prompts, safety hooks, approval checks or the auto-mode classifier, whichever mod it comes from. Never copy from a mod named in `community/integration/excluded-techniques` to handle permissions (see the `mod-hacks` skill).
 - Never copy secrets, tokens or personal paths found in another mod's code.
 - When writing new code inspired by a technique rather than copied from it, cite the source in a short comment: repository, path and commit.
 - Add each copied source to the mod's README under a "Credits" heading, with its license.
