@@ -1,0 +1,90 @@
+{
+  "name": "modsmith",
+  "displayName": "Modsmith",
+  "version": "0.2.1",
+  "headline": "Build and validate Claude Code mods with live API drift checks",
+  "summary": "Source-rated mod knowledge bundle, live Claude Code build API inspection, claudemod.com search, attribution reuse, and Mod Studio MCP App views.",
+  "marketplace": "ryanhelms/marketplace",
+  "marketplaceAlias": "ryanhelms",
+  "repository": "https://github.com/ryanhelms/modsmith",
+  "license": "MIT",
+  "customDomain": "modsmith.helms.ai",
+  "harnesses": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "command": "/plugin install modsmith --marketplace ryanhelms/marketplace",
+      "note": "Includes 10 topic skills, modsmith MCP server, and Mod Studio views."
+    },
+    {
+      "id": "codex",
+      "label": "OpenAI Codex",
+      "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
+      "note": "Returns full structured text answers in hosts without MCP App views."
+    },
+    {
+      "id": "antigravity",
+      "label": "Google Antigravity",
+      "command": "cp -R plugins/modsmith ~/.gemini/config/plugins/modsmith",
+      "note": "Renders interactive Mod Studio UI views via ui://mods/<view>/v1."
+    }
+  ],
+  "capabilities": [
+    {
+      "kind": "mcp",
+      "name": "modsmith",
+      "summary": "MCP server with knowledge search (kb_search/kb_read), live api_lookup/api_drift, claudemod.com discovery, and scaffold_mod."
+    },
+    {
+      "kind": "skill",
+      "name": "mod-dev",
+      "summary": "End-to-end mod authoring workflow grounded in T1 engine types and live api_lookup verification."
+    },
+    {
+      "kind": "skill",
+      "name": "mod-events-hooks",
+      "summary": "Hook lifecycle, event payload schemas, and safe handler patterns across Claude Code builds."
+    },
+    {
+      "kind": "skill",
+      "name": "mod-ui",
+      "summary": "Building interactive panels, themes, and status surfaces with Mod Studio MCP App views."
+    },
+    {
+      "kind": "skill",
+      "name": "mod-reuse",
+      "summary": "Inspect community mods (mod_source) and extract techniques with automated license attribution headers."
+    },
+    {
+      "kind": "skill",
+      "name": "mod-testing-sharing",
+      "summary": "Validate mods strictly against claude plugin validate --strict and prepare marketplace releases."
+    }
+  ],
+  "quickstart": [
+    {
+      "title": "Install from ryanhelms/marketplace",
+      "command": "claude plugin marketplace add ryanhelms/marketplace && claude plugin install modsmith@ryanhelms"
+    },
+    {
+      "title": "Build and run modsmith tests locally",
+      "command": "npm ci && npm run build && npm test"
+    },
+    {
+      "title": "Preview the modsmith plugin site locally",
+      "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site install && npm --prefix site run dev"
+    }
+  ],
+  "releases": [
+    {
+      "version": "0.2.1",
+      "date": "2026-12-10",
+      "summary": "Mod Studio MCP App views, live API drift checks, 10 topic skills, and modsmith.helms.ai Cloudflare static site."
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-09",
+      "summary": "Full modsmith MCP server, claudemod.com search, capability matrix, and attribution reuse tools."
+    }
+  ]
+}
