@@ -16,7 +16,7 @@ A mod draws through the `ui.render` hook and the `$.ui` noun: panes, the band ab
    - `ui/render-components`: every site a mod can draw.
    - `ui/elements-by-surface`: which elements each surface (terminal, desktop) draws.
    - `ui/render-hook`, `ui/pane`, `ui/pane-layout`, `ui/above-prompt`, `ui/tool-use`, `ui/context-menu`, `ui/status-and-toast`.
-   - `ui/box-and-text`, `ui/buttons-and-links`, `ui/fields-and-lists` `ui/media-elements` and `ui/picture-cards` for the elements inside a view.
+   - `ui/box-and-text`, `ui/buttons-and-links`, `ui/fields-and-lists`, `ui/media-elements` and `ui/picture-cards` for the elements inside a view.
    - `ui/input-events` and `ui/ui-key` for presses, typing and key chords.
    - `ui/pattern-live-view` and `ui/pattern-multi-view-pane` (T3 patterns).
 4. Read the `$.ui` methods in `api/ui-panes`, `api/ui-view-and-keys` and `api/ui-notices`.
@@ -36,4 +36,4 @@ A status line set with `statusLine` in `settings.json` is a settings script, not
 
 ## Rate every claim
 
-State each fact's tier (T1 engine types and plugin-authoring … T5 social posts), stability (`stable`, `undocumented`, `fragile`) and the build it was checked on in the answer itself, T1 facts included, for example `$.audio.play`: T1 (engine types) · <its stability> · checked on <the build the tool reports>. End every answer with a line that starts `Rating:` and gives the tier, stability and build of the facts it rests on, in the form `Rating: <tier> · <stability> · checked on <build>`, each filled from what `kb_read` and `api_lookup` returned, never from this example. A T4 or T5, `undocumented` or `fragile` fact is a lead: verify it with `api_lookup` before using it, and say so.
+State each fact's tier (T1 engine types and plugin-authoring … T5 social posts), stability (`stable`, `undocumented`, `fragile`) and the build it was checked on in the answer itself, T1 facts included, for example `$.audio.play`: T1 (engine types) · <its stability> · checked on <the build the tool reports>. End every answer with a line that starts `Rating:` and gives the tier, stability and build of the facts it rests on, in the form `Rating: <tier> · <stability> · checked on <build>`, each filled from what `kb_read` and `api_lookup` returned, never from this example. `api_lookup` reports only T1 and the build: take the stability from the concept that covers the name (such as `api/audio`), or write "stability not rated" when no concept covers it. A T4 or T5, `undocumented` or `fragile` fact is a lead: verify it with `api_lookup` before using it, and say so.

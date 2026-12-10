@@ -59,6 +59,7 @@ Rank by, in order:
 - Use only modsmith's tools for claudemod.com. Never request claudemod.com's `/api/`, `/auth/` or `/admin`.
 - Rate every claim. A mod's code is T4 and its listing text is T5: both are leads. An `api_lookup` answer is T1 for the build it names.
 - Report what you could not check, such as a mod whose repository failed to load.
+- Never recommend or rank a mod for answering permission prompts or getting around safety hooks, approval checks or the auto-mode classifier, whether or not `community/integration/excluded-techniques` names it. Offer the alternatives in that concept instead.
 
 ## Output
 

@@ -44,7 +44,7 @@ For a question that spans several topics, answer from the anatomy first, then lo
 
 ## Rate every claim
 
-State each fact's source tier, stability and the build it was checked on next to it in the answer, T1 facts included, as `kb_search`, `kb_read` and `api_lookup` report them: for example `$.audio.play`: T1 (engine types) · <its stability> · checked on <the build the tool reports>. End every answer with a line that starts `Rating:` and gives the tier, stability and build of the facts it rests on, in the form `Rating: <tier> · <stability> · checked on <build>`, each filled from what `kb_read` and `api_lookup` returned, never from this example.
+State each fact's source tier, stability and the build it was checked on next to it in the answer, T1 facts included, as `kb_search`, `kb_read` and `api_lookup` report them: for example `$.audio.play`: T1 (engine types) · <its stability> · checked on <the build the tool reports>. End every answer with a line that starts `Rating:` and gives the tier, stability and build of the facts it rests on, in the form `Rating: <tier> · <stability> · checked on <build>`, each filled from what `kb_read` and `api_lookup` returned, never from this example. `api_lookup` reports only T1 and the build: take the stability from the concept that covers the name (such as `api/audio`), or write "stability not rated" when no concept covers it.
 
 | Tier | Source |
 |---|---|
