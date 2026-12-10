@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { GitHubAuth } from "../src/server/github/auth.ts";
+import { GitHubAuth, MODSMITH_CLIENT_ID } from "../src/server/github/auth.ts";
 import { Net } from "../src/server/net.ts";
 import { fakeExec, fakeFetch, harness } from "./helpers.ts";
 
@@ -92,5 +92,13 @@ describe("the GitHub sign-in chain", () => {
     const done = await h.call("github_login", { check: true });
     assert.ok(!done.text.includes(TOKEN));
     assert.match(done.text, /Signed in to GitHub as @octo\. The token is saved in .*modsmith-test-.*github-token\./);
+  });
+
+  it("uses modsmith's own OAuth App unless MODSMITH_GITHUB_CLIENT_ID names another", () => {
+    const net = new Net({ fetch: fakeFetch({}).fetch, minGapMs: 0 });
+    const exec = fakeExec({}).exec;
+    assert.equal(new GitHubAuth({ env: {}, exec, net }).clientId, MODSMITH_CLIENT_ID);
+    assert.equal(new GitHubAuth({ env: { MODSMITH_GITHUB_CLIENT_ID: " Iv1.other " }, exec, net }).clientId, "Iv1.other");
+    assert.equal(new GitHubAuth({ env: {}, exec, net, defaultClientId: null }).clientId, null);
   });
 });

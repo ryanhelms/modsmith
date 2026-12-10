@@ -105,7 +105,7 @@ modsmith looks for a token in this order and asks nothing unless all fail:
 2. `gh auth token`
 3. its own saved sign-in (macOS Keychain, or `~/.config/modsmith/github-token` with mode 0600)
 
-Repos and files load without a token. `find_capability` needs one, because GitHub code search does. `github_login` gives you the `gh auth login --web` command to run. Without `gh`, it runs GitHub's device flow when `MODSMITH_GITHUB_CLIENT_ID` names an OAuth App with device flow turned on.
+Repos and files load without a token. `find_capability` needs one, because GitHub code search does. `github_login` gives you the `gh auth login --web` command to run. Without `gh`, it runs GitHub's device flow through modsmith's own OAuth App: it shows a code and a URL, and you enter the code on GitHub. The token asks for no scopes, so it can read only public data. To use a different OAuth App, set `MODSMITH_GITHUB_CLIENT_ID` to its client ID (device flow turned on).
 
 ## What it never does
 

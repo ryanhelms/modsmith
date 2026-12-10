@@ -50,7 +50,7 @@ export const githubLoginView = viewSpec<z.infer<z.ZodObject<typeof loginInput>>,
   name: "github_login",
   title: "Sign in to GitHub",
   description:
-    "[WRITE] Signs modsmith in to GitHub. With gh installed it returns the command to run in a terminal (an MCP server has no terminal of its own). Without gh, when an OAuth App client id is set in MODSMITH_GITHUB_CLIENT_ID, it starts GitHub's device flow and returns a code and a URL; call it again with check: true after entering the code. The token is saved in the macOS Keychain (or a 0600 file elsewhere) and never shown.",
+    "[WRITE] Signs modsmith in to GitHub. With gh installed it returns the command to run in a terminal (an MCP server has no terminal of its own). Without gh, it starts GitHub's device flow with modsmith's OAuth App (or the one MODSMITH_GITHUB_CLIENT_ID names) and returns a code and a URL; call it again with check: true after entering the code. The token is saved in the macOS Keychain (or a 0600 file elsewhere) and never shown.",
   inputSchema: loginInput,
   outputSchema: signInDataSchema,
   visibility: ["model", "app"],
