@@ -18,7 +18,7 @@ Classic command hooks (`hooks` in `settings.json`, or a plugin's `hooks/hooks.js
    - `anatomy/register-and-on`, `anatomy/hook-shape-and-next`, `anatomy/matchers`.
    - `anatomy/tiers-and-order`: which hook runs first.
    - `anatomy/hook-failure-and-catch`: budgets, failures and `.catch`.
-4. Find the event (`kb_search` with `folder: "events"`). Start with `events/overview` for the full list and `events/answering` for `next`, own answers and gates. Then read the event's own concept, such as `events/tool-call`, `events/tool-check-and-run`, `events/prompt-submit`, `events/turn-lifecycle` or `events/session-start`.
+4. Find the event (`kb_search` with `folder: "events"`). Start with `events/overview` for the full list and `events/answering` for `next`, own answers and gates. Then read the event's own concept, such as `events/tool-call`, `events/tool-check-and-run`, `events/prompt-submit`, `events/turn-lifecycle` or `events/session-start`. For `classic.*` events in a hooks module, read `events/calls-and-classic`.
 5. Confirm the event's input and result types with `api_lookup`, for example `api_lookup("tool.call")`. The answer is T1 for the installed build.
 6. For community patterns, search `kb_search` with `folder: "community/integration"` (guards and holds: `community/integration/hold-call-for-the-person`, `community/integration/personal-data-guard`; classic hook events: `community/integration/classic-event-bridge`) or `folder: "community/sessions"` (turn, usage and compaction hooks). These are T4 leads: check each name with `api_lookup`.
 7. To see which events real mods use, call `capability_matrix` with `event` set to the event name. Treat that as T4 evidence of use, not of correctness.

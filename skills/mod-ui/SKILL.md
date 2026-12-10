@@ -16,7 +16,7 @@ A mod draws through the `ui.render` hook and the `$.ui` noun: panes, the band ab
    - `ui/render-components`: every site a mod can draw.
    - `ui/elements-by-surface`: which elements each surface (terminal, desktop) draws.
    - `ui/render-hook`, `ui/pane`, `ui/pane-layout`, `ui/above-prompt`, `ui/tool-use`, `ui/context-menu`, `ui/status-and-toast`.
-   - `ui/box-and-text`, `ui/buttons-and-links`, `ui/fields-and-lists` and `ui/media-elements` for the elements inside a view.
+   - `ui/box-and-text`, `ui/buttons-and-links`, `ui/fields-and-lists` `ui/media-elements` and `ui/picture-cards` for the elements inside a view.
    - `ui/input-events` and `ui/ui-key` for presses, typing and key chords.
    - `ui/pattern-live-view` and `ui/pattern-multi-view-pane` (T3 patterns).
 4. Read the `$.ui` methods in `api/ui-panes`, `api/ui-view-and-keys` and `api/ui-notices`.

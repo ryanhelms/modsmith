@@ -10,16 +10,18 @@ Regenerating the data is for modsmith's maintainers. It works only in a checkout
 node scripts/crawl.ts 45
 ```
 
-2. Rebuild the capability matrix (`src/api/capabilities.json`) from the crawl:
+2. Rebuild the API manifest (`src/api/manifest.json`) from a local copy of a build's `claude-code.d.ts`:
+
+```bash
+node scripts/api-manifest.ts <path/to/claude-code.d.ts> <build>
+```
+
+3. Rebuild the capability matrix (`src/api/capabilities.json`) from the crawl:
 
 ```bash
 npm run capabilities
 ```
 
-3. Rebuild the API manifest (`src/api/manifest.json`) from a local copy of a build's `claude-code.d.ts`:
-
-```bash
-node scripts/api-manifest.ts <path/to/claude-code.d.ts> <build>
-```
+The matrix keeps only names in the current manifest, so rebuild the manifest first.
 
 4. Run `npm run build && npm test` before committing the new data.

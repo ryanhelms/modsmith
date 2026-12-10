@@ -129,7 +129,7 @@ export const extractTechniqueView = viewSpec<z.infer<z.ZodObject<typeof techniqu
       const header = attributionHeader({ repo: repoSlug(r.ref), path, commit: r.sha, author, license: r.license, lines, page: r.page }, file);
       // The view's data must fit its 64 KB budget, or the call fails, text and all.
       if (Buffer.byteLength(JSON.stringify({ header, code }), "utf8") > 60_000) throw refusal(`That range is too large to send once escaped; copy a smaller range.`);
-      const licenseWarning = !r.license ? "none" : /GPL/i.test(r.license) ? "copyleft" : null;
+      const licenseWarning = !r.license ? "none" : /^(A)?GPL/i.test(r.license) ? "copyleft" : null;
       const warning =
         licenseWarning === "none"
           ? "Warning: this code has no license, so its author grants no right to reuse it."
