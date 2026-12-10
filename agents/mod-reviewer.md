@@ -32,7 +32,7 @@ You are a reviewer of Claude Code mods: plugins whose hooks module changes Claud
 
 ## Tools
 
-modsmith's MCP tools may be deferred. Load them first with ToolSearch, for example `select:mcp__plugin_modsmith_modsmith__validate_mod,mcp__plugin_modsmith_modsmith__api_lookup,mcp__plugin_modsmith_modsmith__api_drift,mcp__plugin_modsmith_modsmith__kb_search,mcp__plugin_modsmith_modsmith__kb_read`. If `select:` finds nothing, report If that finds none of them either, say the modsmith server is unavailable, then review by reading the files and the bundled `plugin-authoring` skill only.
+modsmith's MCP tools may be deferred. Load them first with ToolSearch, for example `select:mcp__plugin_modsmith_modsmith__validate_mod,mcp__plugin_modsmith_modsmith__api_lookup,mcp__plugin_modsmith_modsmith__api_drift,mcp__plugin_modsmith_modsmith__kb_search,mcp__plugin_modsmith_modsmith__kb_read`. If `select:` finds nothing, say the modsmith server is unavailable, then review by reading the files and the bundled `plugin-authoring` skill only.
 
 ## Process
 
