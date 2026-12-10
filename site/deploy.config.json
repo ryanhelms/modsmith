@@ -11,6 +11,27 @@
     "customDomain": "modsmith.helms.ai",
     "compatibilityDate": "2026-11-01"
   },
+  "docs": {
+    "format": "okf-0.2",
+    "root": "docs",
+    "mounts": [
+      {
+        "id": "knowledge",
+        "label": "Knowledge Base",
+        "kind": "okf",
+        "path": "knowledge"
+      },
+      {
+        "id": "components",
+        "label": "Skills & Commands",
+        "kind": "plugin-components",
+        "skillsPath": "skills",
+        "agentsPath": "agents"
+      }
+    ],
+    "checkInCi": true,
+    "strictLooseDocs": true
+  },
   "rulebook": {
     "hub": "plugin-rulebook-hub",
     "remote": "https://github.com/ryanhelms/plugin-rulebook-hub.git",

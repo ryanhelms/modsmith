@@ -2,6 +2,8 @@
 
 A Claude Code plugin for building Claude Code mods.
 
+**Documentation:** [modsmith.helms.ai/docs](https://modsmith.helms.ai/docs) · [Knowledge Graph](https://modsmith.helms.ai/docs/graph) · [`/llms.txt`](https://modsmith.helms.ai/llms.txt)
+
 It has a knowledge bundle on the mod platform, rated by source, and an MCP server, `modsmith`, that searches it, reads the mod types of your own Claude Code, searches claudemod.com and GitHub, and starts and checks new mods.
 
 ## Tools
