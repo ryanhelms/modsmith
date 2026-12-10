@@ -19,3 +19,6 @@ snapshots/
 # Community mod sources fetched by scripts/crawl.ts for writing T4 concepts.
 # Third-party code with mixed licenses: never commit or ship it.
 /community/
+
+# claude plugin eval run output: reports, transcripts, aggregate JSON. evals/RESULTS.md is kept.
+evals/results/

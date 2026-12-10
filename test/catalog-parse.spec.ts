@@ -106,6 +106,15 @@ test("an empty result page returns no cards and no next page", () => {
   assert.deepEqual(parseBrowse(fixture("browse-empty.html")), { cards: [], hasNext: false });
 });
 
+test("an empty sub-category page, whose count goes on after 'listings', returns no cards", () => {
+  const html = fixture("browse-empty.html").replace(
+    "<!-- -->listings</p>",
+    "<!-- -->listings<!-- --> · Panes, themes, rendering &amp; UI upgrades</p>",
+  );
+  assert.notEqual(html, fixture("browse-empty.html"));
+  assert.deepEqual(parseBrowse(html), { cards: [], hasNext: false });
+});
+
 test("parseBrowse throws LayoutChangedError on an unrecognisable page", () => {
   assert.throws(
     () => parseBrowse(fixture("layout-changed.html")),

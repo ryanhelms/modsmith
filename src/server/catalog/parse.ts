@@ -193,8 +193,11 @@ function slugFromModHref(href: string): string | null {
  *
  * The count does not always equal the number of cards: /browse?q=theme&
  * category=mod says "14 listings" and shows 17 cards. Do not compare them.
+ *
+ * With a sub-category the paragraph goes on after the count: "0 listings ·
+ * Panes, themes, rendering & UI upgrades" on an empty sub=interface search.
  */
-const LISTINGS_MARKER = /<p\b[^>]*>\s*[\d,]+\s+listings?\s*<\/p>/i;
+const LISTINGS_MARKER = /<p\b[^>]*>\s*[\d,]+\s+listings?\b[^<]*<\/p>/i;
 
 const CARD_ANCHOR = /<a\b[^>]*\shref="\/mods\/[^"]+"[^>]*>/gi;
 

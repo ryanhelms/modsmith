@@ -1,5 +1,6 @@
 // Starting points for a new mod. modsmith's own code, written for this plugin:
-// each is the smallest module of its kind that `claude plugin validate` accepts.
+// each is the smallest module of its kind that `claude plugin validate` accepts,
+// with a starter test that `claude plugin test` passes.
 
 export type TemplateKind = "command" | "pane" | "guard" | "status";
 
@@ -104,15 +105,107 @@ export const register: Register = on => {
   }
 }
 
+/** A starter plugin test for each template, so `claude plugin test` has something to run from the start. */
+function testFor(kind: TemplateKind, name: string): { file: string; text: string } {
+  switch (kind) {
+    case "command":
+      return {
+        file: `${name}.test.ts`,
+        text: `import { expect, mock, test } from 'claude-code/testing'
+
+test('${name} registers its command and answers it', async ($, on) => {
+  const names: string[] = []
+  on('command.register', (_, e) => {
+    names.push(e.name)
+    return { value: { command: e.name } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  mock.store(on)
+  await $.session.start({ cwd: '/work', surface: 'terminal', isInteractive: true })
+  expect(names).toEqual(['${name}'])
+
+  const ran = await $.command.run({ command: '${name}', args: '' } as never)
+  expect(ran.text).toBe('${name} ran.')
+})
+`,
+      };
+    case "pane":
+      return {
+        file: `${name}.test.tsx`,
+        text: `import { expect, mock, test } from 'claude-code/testing'
+
+const PANE = {
+  plugin: '${name}',
+  component: 'Pane',
+  requestId: '${name}',
+  props: { title: '${name}', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
+} as const
+
+test('${name} draws its title on every surface', async ($, on) => {
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  mock.store(on)
+  await $.session.start({ cwd: '/work', surface: 'terminal', isInteractive: true })
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect(await ui.find({ type: 'Text', text: '${name}' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: \`Drawn on \${surface}.\` })).toBeDefined()
+    await ui.unmount()
+  }
+})
+`,
+      };
+    case "guard":
+      return {
+        file: `${name}.test.ts`,
+        text: `import { expect, test } from 'claude-code/testing'
+
+const read = (file_path: string) => ({ tool: 'Read', file_path }) as never
+const ANSWER = { result: { ok: true } }
+
+test('${name} refuses a private key and lets other reads through', async ($, on) => {
+  on('tool.call', () => ANSWER as never)
+
+  const refused = await $.tool.call(read('/home/me/.ssh/id_ed25519'))
+  expect(refused).toEqual({ deny: '${name}: /home/me/.ssh/id_ed25519 is off limits.' })
+
+  expect(await $.tool.call(read('/work/README.md'))).toEqual(ANSWER)
+})
+`,
+      };
+    case "status":
+      return {
+        file: `${name}.test.ts`,
+        text: `import { expect, test } from 'claude-code/testing'
+
+test('${name} counts tool calls in the status line', async ($, on) => {
+  const shown: (string | undefined)[] = []
+  on('ui.status', (_, e) => {
+    shown.push(e.text)
+    return { value: undefined }
+  })
+  on('tool.call', () => ({ result: { ok: true } }) as never)
+
+  await $.tool.call({ tool: 'Read', file_path: '/work/a' } as never)
+  await $.tool.call({ tool: 'Read', file_path: '/work/b' } as never)
+  expect(shown).toEqual(['1 tool call', '2 tool calls'])
+})
+`,
+      };
+  }
+}
+
 export function scaffold(kind: TemplateKind, name: string, description: string, author: string): Scaffold {
   const mod = moduleFor(kind, name);
+  const starter = testFor(kind, name);
   const readme = `# ${name}
 
 ${description}
 
 ## What it does
 
-This mod is ${TEMPLATE_HELP[kind]}. It was started from modsmith's ${kind} template and is meant to be changed: edit hooks/${mod.file}, then run claude plugin validate on this folder to check it.
+This mod is ${TEMPLATE_HELP[kind]}. It was started from modsmith's ${kind} template and is meant to be changed: edit hooks/${mod.file}, then run claude plugin validate --strict and claude plugin test on this folder to check it. hooks/${starter.file} is a starter test: change it as the mod changes.
 
 ## Try it
 
@@ -124,6 +217,7 @@ Load it in a session with claude --plugin-dir pointing at this folder, or turn o
       "README.md": readme,
       "hooks/hooks.json": `${JSON.stringify({ modules: [`./${mod.file}`] }, null, 2)}\n`,
       [`hooks/${mod.file}`]: mod.text,
+      [`hooks/${starter.file}`]: starter.text,
     },
   };
 }
