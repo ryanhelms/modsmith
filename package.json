@@ -14,7 +14,14 @@
     "test": "npm run typecheck && node scripts/okf-check.mjs && node scripts/check-deps.mjs && node --test test/*.spec.ts && vitest run --config src/apps/vite.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/apps/tsconfig.json",
     "test:mod": "claude plugin validate --strict . && claude plugin test .",
-    "capabilities": "node scripts/capability-matrix.ts"
+    "capabilities": "node scripts/capability-matrix.ts",
+    "check:rules": "node .rules/sync.mjs --check",
+    "validate:deploy": "node site/scripts/validate-deploy-config.mjs --site-dir site",
+    "validate:deploy:secrets": "node site/scripts/validate-deploy-config.mjs --site-dir site --check-secrets",
+    "setup:github": "node site/scripts/setup-github-deploy.mjs --site-dir site",
+    "site:dev": "npm --prefix site run dev",
+    "site:build": "npm --prefix site run build",
+    "site:test": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run build"
   },
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "1.7.5",

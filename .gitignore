@@ -22,3 +22,7 @@ snapshots/
 
 # claude plugin eval run output: reports, transcripts, aggregate JSON. evals/RESULTS.md is kept.
 evals/results/
+site/node_modules/
+site/dist/
+site/.wrangler/
+site/.hallmark/
