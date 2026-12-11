@@ -4,9 +4,9 @@
 //   2. `gh auth token`, when gh is installed and signed in;
 //   3. a token modsmith saved after its own device-flow sign-in
 //      (the macOS Keychain, or ~/.config/modsmith/github-token with mode 0600 elsewhere);
-//   4. none: github_login offers `gh auth login --web` to run in a terminal, or,
-//      when MODSMITH_GITHUB_CLIENT_ID names an OAuth App with device flow on,
-//      GitHub's device flow (a code and a URL).
+//   4. none: github_login offers `gh auth login --web` to run in a terminal, or
+//      GitHub's device flow (a code and a URL) through modsmith's own OAuth App.
+//      MODSMITH_GITHUB_CLIENT_ID names a different OAuth App with device flow on.
 //
 // A stdio MCP server has no terminal, so it never runs `gh auth login` itself.
 // It also cannot call another MCP server: when it has no token, its answers say
@@ -35,7 +35,15 @@ export interface AuthOptions {
   platform?: NodeJS.Platform;
   /** Where the saved token lives off macOS. */
   tokenFile?: string;
+  /** The OAuth App used when MODSMITH_GITHUB_CLIENT_ID is unset. Undefined means modsmith's own; null turns the device flow off. */
+  defaultClientId?: string | null;
 }
+
+/**
+ * modsmith's own GitHub OAuth App (owner: ryanhelms), with device flow on and
+ * non-expiring tokens. A client id is public; the device flow needs no secret.
+ */
+export const MODSMITH_CLIENT_ID = "Ov23lioiA4r6SDhMsJcL";
 
 const KEYCHAIN_SERVICE = "modsmith-github";
 
@@ -64,7 +72,9 @@ export class GitHubAuth {
   }
 
   get clientId(): string | null {
-    return this.#o.env["MODSMITH_GITHUB_CLIENT_ID"]?.trim() || null;
+    const fromEnv = this.#o.env["MODSMITH_GITHUB_CLIENT_ID"]?.trim();
+    if (fromEnv) return fromEnv;
+    return this.#o.defaultClientId === undefined ? MODSMITH_CLIENT_ID : this.#o.defaultClientId;
   }
 
   /** Forget the cached answer, so the next call walks the chain again. */
@@ -133,10 +143,10 @@ export class GitHubAuth {
     }
   }
 
-  /** Starts GitHub's device flow. Needs MODSMITH_GITHUB_CLIENT_ID. */
+  /** Starts GitHub's device flow, with modsmith's OAuth App or MODSMITH_GITHUB_CLIENT_ID's. */
   async startDevice(): Promise<DeviceStart> {
     const clientId = this.clientId;
-    if (!clientId) throw new Error("MODSMITH_GITHUB_CLIENT_ID is not set, so the device flow is off.");
+    if (!clientId) throw new Error("No OAuth App client id is set (MODSMITH_GITHUB_CLIENT_ID), so the device flow is off.");
     const r = await this.#o.net.get("https://github.com/login/device/code", {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },

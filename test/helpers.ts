@@ -86,6 +86,8 @@ export async function harness(
     // Never the real home folder: a saved sign-in goes to a fresh temp file.
     tokenFile: join(mkdtempSync(join(tmpdir(), "modsmith-test-")), "github-token"),
     platform: "linux",
+    // No built-in OAuth App: tests that want the device flow set MODSMITH_GITHUB_CLIENT_ID.
+    githubClientId: null,
     viewHtml: { text: TEST_VIEW_HTML },
     ...(options.manifest ? { manifest: options.manifest } : {}),
     ...(options.capabilities ? { capabilities: options.capabilities } : {}),
