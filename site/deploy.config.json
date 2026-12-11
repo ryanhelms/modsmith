@@ -30,7 +30,10 @@
       }
     ],
     "checkInCi": true,
-    "strictLooseDocs": true
+    "strictLooseDocs": true,
+    "ignorePaths": [
+      "snapshots"
+    ]
   },
   "rulebook": {
     "hub": "plugin-site-rulebook-hub",
