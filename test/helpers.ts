@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import type { ApiNames, TypesFile } from "../src/server/api/types.ts";
 import type { Exec, ExecResult } from "../src/server/exec.ts";
 import type { Fetch } from "../src/server/net.ts";
+import type { InjectedSecretProvider } from "../src/server/github/spi-secret.ts";
 import { createServer } from "../src/server/server.ts";
 import type { Capabilities } from "../src/server/views/capabilities.ts";
 
@@ -71,6 +72,8 @@ export async function harness(
     types?: TypesFile | null;
     manifest?: ApiNames;
     capabilities?: Capabilities;
+    spiHome?: string | null;
+    secretProvider?: InjectedSecretProvider | null;
   } = {},
 ): Promise<Harness> {
   const { fetch, urls } = fakeFetch(options.routes ?? {});
@@ -83,12 +86,14 @@ export async function harness(
     types: async () => options.types ?? null,
     now: () => new Date("2026-12-08T12:00:00Z"),
     minGapMs: 0,
-    // Never the real home folder: a saved sign-in goes to a fresh temp file.
+    // Never the real home folder: a saved sign-in and SPI config go to fresh temp paths.
     tokenFile: join(mkdtempSync(join(tmpdir(), "modsmith-test-")), "github-token"),
+    spiHome: options.spiHome ?? join(mkdtempSync(join(tmpdir(), "modsmith-spi-")), "harness-spi"),
     platform: "linux",
     // No built-in OAuth App: tests that want the device flow set MODSMITH_GITHUB_CLIENT_ID.
     githubClientId: null,
     viewHtml: { text: TEST_VIEW_HTML },
+    ...(options.secretProvider !== undefined ? { secretProvider: options.secretProvider } : {}),
     ...(options.manifest ? { manifest: options.manifest } : {}),
     ...(options.capabilities ? { capabilities: options.capabilities } : {}),
   });

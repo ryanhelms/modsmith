@@ -5,7 +5,12 @@ import type { GitHubAuth } from "../github/auth.ts";
 import { viewSpec } from "../views/context.ts";
 import { type Server, answer, guarded, refusal, viewGuarded } from "./common.ts";
 
-const SOURCE_TEXT = { env: "the GITHUB_TOKEN or GH_TOKEN environment variable", gh: "the gh CLI", saved: "modsmith's saved sign-in" } as const;
+const SOURCE_TEXT = {
+  env: "the GITHUB_TOKEN or GH_TOKEN environment variable",
+  spi: "a Harness SPI secret-provider@0.1 provider",
+  gh: "the gh CLI",
+  saved: "modsmith's saved sign-in",
+} as const;
 
 const NO_TOKEN_HINT =
   "Without a token, repos and files still load (60 GitHub requests an hour), but find_capability's code search does not. A connected GitHub MCP server can do those reads instead.";
@@ -15,7 +20,7 @@ export function registerAuth(server: Server, auth: GitHubAuth): void {
     "github_status",
     {
       title: "GitHub sign-in status",
-      description: "Says whether modsmith has a GitHub token, where it came from (environment, gh, or its own saved sign-in) and which account it belongs to. Never shows the token.",
+      description: "Says whether modsmith has a GitHub token, where it came from (environment, Harness SPI secret-provider@0.1, gh, or its own saved sign-in) and which account it belongs to. Never shows the token.",
       inputSchema: {},
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },

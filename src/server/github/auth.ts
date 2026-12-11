@@ -1,10 +1,11 @@
 // The GitHub sign-in chain. Tried in order, with no prompt unless every step fails:
 //
 //   1. GITHUB_TOKEN or GH_TOKEN in the environment;
-//   2. `gh auth token`, when gh is installed and signed in;
-//   3. a token modsmith saved after its own device-flow sign-in
+//   2. an optional Harness SPI `secret-provider@0.1` provider (when installed);
+//   3. `gh auth token`, when gh is installed and signed in;
+//   4. a token modsmith saved after its own device-flow sign-in
 //      (the macOS Keychain, or ~/.config/modsmith/github-token with mode 0600 elsewhere);
-//   4. none: github_login offers `gh auth login --web` to run in a terminal, or
+//   5. none: github_login offers `gh auth login --web` to run in a terminal, or
 //      GitHub's device flow (a code and a URL) through modsmith's own OAuth App.
 //      MODSMITH_GITHUB_CLIENT_ID names a different OAuth App with device flow on.
 //
@@ -20,8 +21,9 @@ import { dirname, join } from "node:path";
 
 import type { Exec } from "../exec.ts";
 import { type Net, redact } from "../net.ts";
+import { type InjectedSecretProvider, lookupGitHubTokenViaSpi } from "./spi-secret.ts";
 
-export type TokenSource = "env" | "gh" | "saved";
+export type TokenSource = "env" | "spi" | "gh" | "saved";
 
 export interface Token {
   value: string;
@@ -37,6 +39,12 @@ export interface AuthOptions {
   tokenFile?: string;
   /** The OAuth App used when MODSMITH_GITHUB_CLIENT_ID is unset. Undefined means modsmith's own; null turns the device flow off. */
   defaultClientId?: string | null;
+  /** Optional Harness SPI home override (used by tests to isolate from host providers). */
+  spiHome?: string | null;
+  /** Optional workspace root for `.harness-spi.json` binding resolution. */
+  workspaceRoot?: string | null;
+  /** Optional injected `secret-provider@0.1` provider for tests / IoC wiring. */
+  secretProvider?: InjectedSecretProvider | null;
 }
 
 /**
@@ -93,6 +101,14 @@ export class GitHubAuth {
       const v = this.#o.env[name]?.trim();
       if (v) return { value: v, source: "env" };
     }
+    const spi = await lookupGitHubTokenViaSpi({
+      env: this.#o.env,
+      exec: this.#o.exec,
+      spiHome: this.#o.spiHome,
+      workspaceRoot: this.#o.workspaceRoot,
+      injectedProvider: this.#o.secretProvider,
+    });
+    if (spi.ok) return { value: spi.token, source: "spi" };
     const gh = await this.#o.exec("gh", ["auth", "token"], { timeoutMs: 5_000 });
     if (gh.code === 0 && gh.stdout.trim()) return { value: gh.stdout.trim(), source: "gh" };
     const saved = await this.#readSaved();

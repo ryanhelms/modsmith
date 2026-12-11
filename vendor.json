@@ -6,6 +6,7 @@
   "output": [
     ".claude-plugin",
     ".mcp.json",
+    "capabilities.json",
     "dist",
     "hooks",
     "skills",
