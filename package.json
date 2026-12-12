@@ -24,7 +24,7 @@
     "site:test": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@ryanhelms/mcp-kit": "0.1.1",
     "@ryanhelms/okf": "0.1.1",
