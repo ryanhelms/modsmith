@@ -8,6 +8,7 @@ import { Catalog } from "./catalog/client.ts";
 import { SERVER_NAME, createCoreServer } from "./core.ts";
 import { type Exec, realExec } from "./exec.ts";
 import { GitHubAuth } from "./github/auth.ts";
+import type { InjectedSecretProvider } from "./github/spi-secret.ts";
 import { GitHub } from "./github/client.ts";
 import { Ratings } from "./kb/ratings.ts";
 import { type Fetch, Net } from "./net.ts";
@@ -49,6 +50,12 @@ export interface ServerOptions {
   viewHtml?: ViewHtml;
   /** The capability matrix; by default src/api/capabilities.json. */
   capabilities?: Capabilities;
+  /** Optional Harness SPI home override (tests set a temp directory). */
+  spiHome?: string | null;
+  /** Optional workspace root for `.harness-spi.json` binding resolution. */
+  workspaceRoot?: string | null;
+  /** Optional injected `secret-provider@0.1` provider for tests. */
+  secretProvider?: InjectedSecretProvider | null;
 }
 
 /** The built app beside dist/server.mjs, which build.mjs writes before bundling the server. */
@@ -59,7 +66,17 @@ export function createServer(options: ServerOptions): McpServer {
   const exec = options.exec ?? realExec;
   const now = options.now ?? (() => new Date());
   const net = new Net({ ...(options.fetch ? { fetch: options.fetch } : {}), ...(options.minGapMs !== undefined ? { minGapMs: options.minGapMs } : {}), now: () => now().getTime() });
-  const auth = new GitHubAuth({ env, exec, net, ...(options.tokenFile ? { tokenFile: options.tokenFile } : {}), ...(options.platform ? { platform: options.platform } : {}), ...(options.githubClientId !== undefined ? { defaultClientId: options.githubClientId } : {}) });
+  const auth = new GitHubAuth({
+    env,
+    exec,
+    net,
+    ...(options.tokenFile ? { tokenFile: options.tokenFile } : {}),
+    ...(options.platform ? { platform: options.platform } : {}),
+    ...(options.githubClientId !== undefined ? { defaultClientId: options.githubClientId } : {}),
+    ...(options.spiHome !== undefined ? { spiHome: options.spiHome } : {}),
+    ...(options.workspaceRoot !== undefined ? { workspaceRoot: options.workspaceRoot } : {}),
+    ...(options.secretProvider !== undefined ? { secretProvider: options.secretProvider } : {}),
+  });
   const github = new GitHub(net, auth);
   const catalog = new Catalog(net, { now: () => now().getTime() });
 

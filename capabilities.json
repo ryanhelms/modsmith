@@ -1,0 +1,19 @@
+{
+  "spiVersion": "0.2",
+  "plugin": "modsmith",
+  "version": "0.2.2",
+  "provides": [],
+  "consumes": [
+    {
+      "contract": "secret-provider@0.1",
+      "contractRange": "^0.1.0",
+      "cardinality": "singleton",
+      "required": false,
+      "requiredFeatures": [
+        "resolve-env"
+      ],
+      "fallback": "env-gh-or-saved-token"
+    }
+  ],
+  "subscribes": []
+}
